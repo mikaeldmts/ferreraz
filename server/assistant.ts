@@ -180,9 +180,11 @@ export interface SousChefResult {
 
 /** Roda o Sous Chef com o histórico da conversa e as ferramentas de pedido/transferência. */
 export async function runSousChef(conversation: SupportConversation): Promise<SousChefResult> {
+  // Toda a conversa entra como contexto (o limite de mensagens por sessão já
+  // mantém o histórico pequeno e protege as chaves free do Groq).
   const [products, history] = await Promise.all([
     listAvailableProducts(),
-    listSupportMessages(conversation.id, 60),
+    listSupportMessages(conversation.id, 1000),
   ])
 
   const messages: GroqMessage[] = [{ role: 'system', content: systemPrompt(products) }]
