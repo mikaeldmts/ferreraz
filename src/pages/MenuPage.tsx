@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Loader2, Lock, ShoppingBag } from 'lucide-react'
+import { Clock, Loader2, Lock, ShoppingBag } from 'lucide-react'
 import StoreHeader from '../components/menu/StoreHeader'
 import CategoryBar from '../components/menu/CategoryBar'
 import ProductCard from '../components/menu/ProductCard'
 import EmberParticles from '../components/EmberParticles'
-import ProductModal from '../components/menu/ProductModal'
-import CartDrawer from '../components/menu/CartDrawer'
 import { useCart } from '../context/CartContext'
 import { useAddonGroupsFor, useMenu } from '../hooks/useMenu'
 import { brl } from '../lib/format'
-import type { Product } from '../lib/types'
+import type { Product, StoreSettings } from '../lib/types'
+
+// Carregados sob demanda: o framer-motion sai do bundle inicial e só baixa quando
+// o cliente abre o primeiro produto ou o carrinho.
+const ProductModal = lazy(() => import('../components/menu/ProductModal'))
+const CartDrawer = lazy(() => import('../components/menu/CartDrawer'))
 
 export default function MenuPage() {
   const { data, loading, error } = useMenu()
@@ -21,6 +23,7 @@ export default function MenuPage() {
 
   const [activeCategory, setActiveCategory] = useState('')
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [uiLoaded, setUiLoaded] = useState(false)
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({})
 
   const categoriesWithProducts = useMemo(
@@ -28,11 +31,19 @@ export default function MenuPage() {
     [data.categories, data.products],
   )
 
+  const storeOpen = data.settings?.is_open ?? false
+  /** Só considera fechada depois de carregar, para não piscar a tela de fechado. */
+  const closed = !loading && !error && Boolean(data.settings) && !storeOpen
+
   useEffect(() => {
     if (!activeCategory && categoriesWithProducts.length > 0) {
       setActiveCategory(categoriesWithProducts[0].id)
     }
   }, [activeCategory, categoriesWithProducts])
+
+  useEffect(() => {
+    if (selectedProduct || cart.isOpen) setUiLoaded(true)
+  }, [cart.isOpen, selectedProduct])
 
   useEffect(() => {
     const sections = categoriesWithProducts
@@ -71,7 +82,9 @@ export default function MenuPage() {
       <EmberParticles count={34} fixed className="-z-10" />
       <StoreHeader settings={data.settings} loading={loading} />
 
-      <CategoryBar categories={categoriesWithProducts} activeId={activeCategory} onSelect={goToCategory} />
+      {!closed && (
+        <CategoryBar categories={categoriesWithProducts} activeId={activeCategory} onSelect={goToCategory} />
+      )}
 
       <main className="mx-auto max-w-3xl px-4 pt-5">
         {loading && (
@@ -87,40 +100,44 @@ export default function MenuPage() {
           </div>
         )}
 
-        {!loading && !error && categoriesWithProducts.length === 0 && (
+        {closed && <ClosedNotice settings={data.settings} />}
+
+        {!loading && !error && !closed && categoriesWithProducts.length === 0 && (
           <p className="py-16 text-center text-sm text-zinc-500">Nenhum produto disponível no momento.</p>
         )}
 
-        <div className="space-y-9">
-          {categoriesWithProducts.map((category) => {
-            const products = data.products
-              .filter((product) => product.category_id === category.id)
-              .sort((a, b) => a.sort_order - b.sort_order)
+        {!closed && (
+          <div className="space-y-9">
+            {categoriesWithProducts.map((category) => {
+              const products = data.products
+                .filter((product) => product.category_id === category.id)
+                .sort((a, b) => a.sort_order - b.sort_order)
 
-            return (
-              <section
-                key={category.id}
-                id={`category-${category.id}`}
-                ref={(element) => {
-                  sectionRefs.current[category.id] = element
-                }}
-                className="scroll-mt-20"
-              >
-                <div className="mb-3 flex items-center gap-2">
-                  <h2 className="font-display text-xl font-bold text-white">{category.name}</h2>
-                  <span className="h-px flex-1 bg-gradient-to-r from-zinc-800 to-transparent" />
-                  <span className="text-[11px] font-medium text-zinc-500">{products.length} itens</span>
-                </div>
+              return (
+                <section
+                  key={category.id}
+                  id={`category-${category.id}`}
+                  ref={(element) => {
+                    sectionRefs.current[category.id] = element
+                  }}
+                  className="scroll-mt-20"
+                >
+                  <div className="mb-3 flex items-center gap-2">
+                    <h2 className="font-display text-xl font-bold text-white">{category.name}</h2>
+                    <span className="h-px flex-1 bg-gradient-to-r from-zinc-800 to-transparent" />
+                    <span className="text-[11px] font-medium text-zinc-500">{products.length} itens</span>
+                  </div>
 
-                <div className="grid gap-2.5">
-                  {products.map((product) => (
-                    <ProductCard key={product.id} product={product} onSelect={setSelectedProduct} />
-                  ))}
-                </div>
-              </section>
-            )
-          })}
-        </div>
+                  <div className="grid gap-2.5">
+                    {products.map((product) => (
+                      <ProductCard key={product.id} product={product} onSelect={setSelectedProduct} />
+                    ))}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
+        )}
 
         <footer className="mt-12 space-y-3 border-t border-zinc-800/80 pt-6 text-center">
           <p className="text-xs text-zinc-500">
@@ -137,13 +154,11 @@ export default function MenuPage() {
         </footer>
       </main>
 
-      {cart.count > 0 && (
-        <motion.button
+      {!closed && cart.count > 0 && (
+        <button
           type="button"
           onClick={cart.openCart}
-          initial={{ y: 60, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-brasa-500 to-brasa-600 px-4 py-3.5 text-zinc-950 shadow-2xl shadow-brasa-900/50"
+          className="animate-float-in fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-brasa-500 to-brasa-600 px-4 py-3.5 text-zinc-950 shadow-2xl shadow-brasa-900/50"
         >
           <span className="flex items-center gap-2 text-sm font-bold">
             <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950/15">
@@ -155,27 +170,52 @@ export default function MenuPage() {
             Ver carrinho
           </span>
           <span className="font-display text-base font-extrabold">{brl(cart.subtotal)}</span>
-        </motion.button>
+        </button>
       )}
 
-      <ProductModal
-        product={selectedProduct}
-        groups={selectedProduct ? groupsFor(selectedProduct.id) : []}
-        onClose={() => setSelectedProduct(null)}
-        onAdd={cart.addLine}
-      />
+      {uiLoaded && (
+        <Suspense fallback={null}>
+          <ProductModal
+            product={selectedProduct}
+            groups={selectedProduct ? groupsFor(selectedProduct.id) : []}
+            onClose={() => setSelectedProduct(null)}
+            onAdd={cart.addLine}
+          />
 
-      <CartDrawer
-        open={cart.isOpen}
-        onClose={cart.closeCart}
-        lines={cart.lines}
-        subtotal={cart.subtotal}
-        updateQuantity={cart.updateQuantity}
-        removeLine={cart.removeLine}
-        clear={cart.clear}
-        settings={data.settings}
-        deliveryFees={data.deliveryFees}
-      />
+          <CartDrawer
+            open={cart.isOpen}
+            onClose={cart.closeCart}
+            lines={cart.lines}
+            subtotal={cart.subtotal}
+            updateQuantity={cart.updateQuantity}
+            removeLine={cart.removeLine}
+            clear={cart.clear}
+            settings={data.settings}
+            deliveryFees={data.deliveryFees}
+          />
+        </Suspense>
+      )}
+    </div>
+  )
+}
+
+function ClosedNotice({ settings }: { settings: StoreSettings | null }) {
+  return (
+    <div className="card-dark mt-2 flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-500/10 text-red-300">
+        <Lock className="h-6 w-6" />
+      </div>
+      <div className="space-y-1">
+        <h2 className="font-display text-xl font-bold text-white">Estamos fechados agora</h2>
+        <p className="max-w-sm text-sm text-zinc-400">
+          O cardápio volta a aparecer quando a loja abrir
+          {settings?.open_time ? `, às ${settings.open_time}` : ''}. A gente se vê já já 🔥
+        </p>
+      </div>
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-950/60 px-3 py-1.5 text-xs text-zinc-400">
+        <Clock className="h-3.5 w-3.5 text-brasa-500" />
+        {settings?.open_time ?? '18:00'} às {settings?.close_time ?? '23:30'}
+      </span>
     </div>
   )
 }

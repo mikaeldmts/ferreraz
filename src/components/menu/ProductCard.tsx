@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import { Plus } from 'lucide-react'
 import { brl } from '../../lib/format'
 import type { Product } from '../../lib/types'
@@ -12,13 +11,11 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
   const unavailable = !product.is_available
 
   return (
-    <motion.button
+    <button
       type="button"
-      layout
       onClick={() => !unavailable && onSelect(product)}
       disabled={unavailable}
-      whileTap={unavailable ? undefined : { scale: 0.985 }}
-      className={`group relative flex w-full gap-3 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3 text-left transition hover:border-zinc-700 ${
+      className={`group relative flex w-full gap-3 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3 text-left transition duration-200 hover:border-zinc-700 active:scale-[0.985] ${
         unavailable ? 'cursor-not-allowed opacity-70' : ''
       }`}
     >
@@ -69,6 +66,6 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
           </span>
         </div>
       </div>
-    </motion.button>
+    </button>
   )
 }

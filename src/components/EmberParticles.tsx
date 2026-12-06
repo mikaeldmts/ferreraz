@@ -11,6 +11,22 @@ interface Ember {
   wobble: number
 }
 
+type Quality = 'low' | 'mid' | 'high'
+
+/**
+ * Mede o aparelho pelo que o navegador expõe: número de núcleos, memória
+ * aproximada e DPR. Em aparelho modesto menos brasas, menos pixels e metade dos
+ * quadros; em desktop nada muda.
+ */
+function detectQuality(): Quality {
+  if (typeof navigator === 'undefined') return 'high'
+  const { hardwareConcurrency = 8, deviceMemory = 8 } = navigator as Navigator & { deviceMemory?: number }
+  const dpr = window.devicePixelRatio || 1
+  if (hardwareConcurrency <= 4 || deviceMemory <= 2) return 'low'
+  if (hardwareConcurrency <= 6 || deviceMemory <= 4 || dpr > 3) return 'mid'
+  return 'high'
+}
+
 interface EmberParticlesProps {
   /** Quantidade de partículas (o padrão leve é 24). */
   count?: number
@@ -33,9 +49,13 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
     if (!ctx) return
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const quality = detectQuality()
+    const emberCount = quality === 'low' ? Math.min(count, 12) : quality === 'mid' ? Math.min(count, 22) : count
+    const maxDpr = quality === 'low' ? 1 : quality === 'mid' ? 1.5 : 1.75
     let width = 0
     let height = 0
     let frame = 0
+    let frameCount = 0
     let resizeFrame = 0
     let embers: Ember[] = []
 
@@ -45,7 +65,7 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
       radius: 1.2 + Math.random() * 2.1,
       speed: 0.16 + Math.random() * 0.5,
       drift: (Math.random() - 0.5) * 0.22,
-      alpha: 0.55 + Math.random() * 0.42,
+      alpha: 0.44 + Math.random() * 0.34,
       hue: 24 + Math.random() * 20,
       wobble: Math.random() * Math.PI * 2,
     })
@@ -66,7 +86,7 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
         ctx.fill()
 
         // Núcleo quente: é o que faz a brasa aparecer de verdade no fundo escuro.
-        ctx.fillStyle = `hsla(${ember.hue + 8}, 100%, 93%, ${ember.alpha})`
+        ctx.fillStyle = `hsla(${ember.hue + 8}, 100%, 93%, ${ember.alpha * 0.85})`
         ctx.beginPath()
         ctx.arc(ember.x, ember.y, ember.radius * 0.62, 0, Math.PI * 2)
         ctx.fill()
@@ -82,7 +102,9 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
         ember.x += ember.drift + Math.sin(ember.wobble) * 0.22
         if (ember.y < -12) Object.assign(ember, createEmber(width, height))
       }
-      draw()
+      // Em aparelho fraco o movimento continua, mas o canvas só repinta a cada 2 quadros.
+      frameCount += 1
+      if (quality !== 'low' || frameCount % 2 === 0) draw()
       frame = window.requestAnimationFrame(tick)
     }
 
@@ -96,13 +118,13 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
       const nextHeight = canvas.clientHeight
       if (nextWidth === 0 || nextHeight === 0) return
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       canvas.width = Math.floor(nextWidth * dpr)
       canvas.height = Math.floor(nextHeight * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
       if (embers.length === 0 || width === 0 || height === 0) {
-        embers = Array.from({ length: count }, () => createEmber(nextWidth, nextHeight, true))
+        embers = Array.from({ length: emberCount }, () => createEmber(nextWidth, nextHeight, true))
       } else {
         const scaleX = nextWidth / width
         const scaleY = nextHeight / height
