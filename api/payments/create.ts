@@ -47,7 +47,7 @@ function alreadyApproved(order: OrderRow) {
  * Cobrança transparente: o valor é sempre lido do pedido no banco (nunca do
  * browser) e o pagamento nasce vinculado por `external_reference`.
  */
-export default async function handler(request: Request) {
+async function handler(request: Request) {
   if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   try {
@@ -146,3 +146,5 @@ export default async function handler(request: Request) {
     return fail(error)
   }
 }
+
+export default { fetch: handler }

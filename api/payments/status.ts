@@ -8,7 +8,7 @@ import { fetchOrder, saveOrderPayment } from '../../server/supabaseAdmin.ts'
  * Consulta o Mercado Pago e aproveita para atualizar o pedido — o checkout usa
  * isso para sair do "aguardando Pix" sem depender só do webhook.
  */
-export default async function handler(request: Request) {
+async function handler(request: Request) {
   if (request.method !== 'GET') return json({ error: 'Método não permitido.' }, 405)
 
   try {
@@ -42,3 +42,5 @@ export default async function handler(request: Request) {
     return fail(error)
   }
 }
+
+export default { fetch: handler }

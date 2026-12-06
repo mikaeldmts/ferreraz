@@ -66,7 +66,9 @@ export default function CartDrawer({
   const [address, setAddress] = useState('')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [flow, setFlow] = useState<PaymentFlow>('on_delivery')
+  // Pagamento online é a opção padrão; "na entrega" é o fallback quando o
+  // Mercado Pago não está configurado (o efeito abaixo ajusta ao carregar).
+  const [flow, setFlow] = useState<PaymentFlow>('online')
   const [onlineMethod, setOnlineMethod] = useState<OnlinePaymentMethod>('pix')
   const [deliveryMethod, setDeliveryMethod] = useState<OnDeliveryPaymentMethod>('cash')
   const [changeFor, setChangeFor] = useState('')
@@ -174,6 +176,9 @@ export default function CartDrawer({
     }
     if (settings.min_order > 0 && total < settings.min_order) {
       return `Pedido mínimo de ${brl(settings.min_order)}.`
+    }
+    if (flow === 'online' && !paymentConfig?.enabled) {
+      return 'Pagamento online indisponível no momento — escolha pagar na entrega.'
     }
     return null
   }

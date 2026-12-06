@@ -6,8 +6,12 @@ import { mercadoPagoPublicKey } from '../../server/mercadopago.ts'
  *
  * Diz ao checkout se o pagamento online está configurado e entrega a public key
  * (pública por design) para o SDK do Mercado Pago.
+ *
+ * O handler usa a assinatura Web da Vercel (`export default { fetch }`): um
+ * `export default function` sem (req, res) é tratado como handler antigo e a
+ * requisição fica sem resposta (timeout).
  */
-export default async function handler() {
+async function handler() {
   const publicKey = mercadoPagoPublicKey()
   const enabled = Boolean(
     publicKey && process.env.MERCADO_PAGO_ACCESS_TOKEN?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -15,3 +19,5 @@ export default async function handler() {
 
   return json({ enabled, publicKey: enabled ? publicKey : null, maxInstallments: 12 })
 }
+
+export default { fetch: handler }
