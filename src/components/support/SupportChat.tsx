@@ -208,7 +208,8 @@ export default function SupportChat() {
               </button>
             </div>
             <p className="mt-1 text-center text-[9px] text-zinc-600">
-              Atendimento pelo código do pedido (ex.: #0E01928), nunca pelo número sequencial.
+              Atendimento pelo código do pedido (ex.: #0E01928), nunca pelo número sequencial · limite de 25
+              mensagens por conversa.
             </p>
           </footer>
         </div>

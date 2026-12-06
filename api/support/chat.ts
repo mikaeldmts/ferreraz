@@ -4,8 +4,12 @@ import {
   addSupportMessage,
   createConversation,
   getConversation,
+  listSupportMessages,
   touchConversation,
 } from '../../server/support.ts'
+
+/** Limite de mensagens do cliente por sessão, para proteger as chaves free do Groq. */
+const MAX_MESSAGES_PER_SESSION = 25
 
 interface ChatBody {
   sessionId?: string
@@ -36,6 +40,19 @@ async function handler(request: Request) {
     // Sessão resolvida começa um atendimento novo; sessão inválida também.
     if (!conversation || conversation.status === 'resolved') {
       conversation = await createConversation()
+    }
+
+    // O limite vale só para o atendimento automático: depois de transferido,
+    // o cliente conversa com o humano sem gastar chamadas de IA.
+    if (conversation.status === 'bot') {
+      const history = await listSupportMessages(conversation.id, 200)
+      const used = history.filter((message) => message.role === 'user').length
+      if (used >= MAX_MESSAGES_PER_SESSION) {
+        throw new HttpError(
+          429,
+          `Você chegou ao limite de ${MAX_MESSAGES_PER_SESSION} mensagens nesta conversa. Para continuar, fale com a loja pelo WhatsApp.`,
+        )
+      }
     }
 
     await addSupportMessage(conversation.id, 'user', text)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   Bike,
@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../../hooks/useAuth'
 import { useMenu, type MenuData } from '../../hooks/useMenu'
 import { supabase } from '../../lib/supabase'
+import { playSupportChime } from '../../lib/sound'
 
 export interface AdminOutletContext {
   data: MenuData
@@ -36,10 +37,55 @@ export default function AdminLayout() {
   const navigate = useNavigate()
   const { data, loading: menuLoading, reload } = useMenu()
   const [toggling, setToggling] = useState(false)
+  const [waitingSupport, setWaitingSupport] = useState(0)
+  const waitingIdsRef = useRef<Set<string>>(new Set())
+  const supportSoundReady = useRef(false)
 
   useEffect(() => {
     if (!loading && !session) navigate('/admin/login', { replace: true })
   }, [loading, navigate, session])
+
+  // Contador + alerta sonoro de clientes aguardando atendimento humano.
+  useEffect(() => {
+    if (!session) return
+    let active = true
+
+    const loadWaiting = async () => {
+      const { data } = await supabase
+        .from('support_conversations')
+        .select('id,status')
+        .eq('status', 'waiting')
+
+      if (!active) return
+      const rows = (data as { id: string }[]) ?? []
+      const ids = new Set(rows.map((row) => row.id))
+      const hasNew = Array.from(ids).some((id) => !waitingIdsRef.current.has(id))
+      const soundOn = localStorage.getItem('ferreraz:support-sound') !== 'off'
+
+      waitingIdsRef.current = ids
+      setWaitingSupport(rows.length)
+
+      // Não toca no primeiro carregamento: só quando um cliente novo entra na fila.
+      if (supportSoundReady.current && hasNew && soundOn) playSupportChime()
+      supportSoundReady.current = true
+    }
+
+    void loadWaiting()
+
+    const channel = supabase
+      .channel('ferreraz-support-badge')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'support_conversations' },
+        () => void loadWaiting(),
+      )
+      .subscribe()
+
+    return () => {
+      active = false
+      void supabase.removeChannel(channel)
+    }
+  }, [session])
 
   const toggleStore = async () => {
     if (!data.settings) return
@@ -139,6 +185,15 @@ export default function AdminLayout() {
                 >
                   <item.icon className="h-3.5 w-3.5" />
                   {item.label}
+                  {item.to === '/admin/atendimentos' && waitingSupport > 0 && (
+                    <span
+                      className="ml-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-zinc-950"
+                      aria-label={`${waitingSupport} atendimento(s) aguardando`}
+                      title={`${waitingSupport} atendimento(s) aguardando`}
+                    >
+                      {waitingSupport}
+                    </span>
+                  )}
                 </NavLink>
               </li>
             ))}

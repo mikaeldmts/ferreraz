@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CheckCircle2, ChefHat, Loader2, RefreshCw, Send, UserRound } from 'lucide-react'
+import { Bell, BellOff, CheckCircle2, ChefHat, Loader2, RefreshCw, Send, UserRound } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { formatDateTime } from '../../lib/format'
+import { unlockAudio } from '../../lib/sound'
 
 interface Conversation {
   id: string
@@ -53,6 +54,9 @@ export default function SupportPage() {
   const [filter, setFilter] = useState<Filter>('waiting')
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
+  const [soundOn, setSoundOn] = useState(
+    () => localStorage.getItem('ferreraz:support-sound') !== 'off',
+  )
   const selectedIdRef = useRef<string | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -193,21 +197,50 @@ export default function SupportPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="font-display text-xl font-bold text-white">Atendimentos · Sous Chef</h1>
+          <h1 className="flex items-center gap-2 font-display text-xl font-bold text-white">
+            Atendimentos · Sous Chef
+            {waitingCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] font-bold text-zinc-950">
+                {waitingCount}
+              </span>
+            )}
+          </h1>
           <p className="text-xs text-zinc-500">
             {waitingCount > 0
               ? `${waitingCount} cliente(s) esperando um atendente humano`
               : 'Nenhum cliente aguardando atendimento humano'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void loadConversations()}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 transition hover:text-white"
-          aria-label="Atualizar atendimentos"
-        >
-          <RefreshCw className="h-4 w-4" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSoundOn((value) => {
+                if (!value) unlockAudio()
+                const next = !value
+                localStorage.setItem('ferreraz:support-sound', next ? 'on' : 'off')
+                return next
+              })
+            }}
+            className={`flex h-9 w-9 items-center justify-center rounded-lg border transition ${
+              soundOn
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                : 'border-zinc-800 text-zinc-500 hover:text-zinc-300'
+            }`}
+            aria-label={soundOn ? 'Silenciar alertas de atendimento' : 'Ativar alerta sonoro de atendimento'}
+            title={soundOn ? 'Alerta sonoro de atendimento ativo' : 'Alerta sonoro silenciado'}
+          >
+            {soundOn ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => void loadConversations()}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 transition hover:text-white"
+            aria-label="Atualizar atendimentos"
+          >
+            <RefreshCw className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
