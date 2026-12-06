@@ -1,4 +1,4 @@
-import type { DeliveryType, OrderSource, OrderStatus, PaymentMethod } from './types'
+import type { DeliveryType, OrderSource, OrderStatus, PaymentFlow, PaymentMethod } from './types'
 
 export const brl = (value: number | null | undefined) =>
   (value ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -58,8 +58,20 @@ export const SOURCE_LABEL: Record<OrderSource, string> = {
 
 export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
   pix: 'Pix',
-  card: 'Cartão na entrega',
+  card: 'Cartão',
   cash: 'Dinheiro',
+}
+
+/** Texto do pagamento considerando o fluxo (online transparente ou na entrega). */
+export function paymentLabel(
+  method: PaymentMethod,
+  flow: PaymentFlow | undefined,
+  changeFor?: number | null,
+) {
+  if (flow === 'online') return `${PAYMENT_LABEL[method]} online`
+  if (method === 'cash') return changeFor ? `Dinheiro (troco para ${brl(changeFor)})` : 'Dinheiro na entrega'
+  if (method === 'pix') return 'Pix na entrega'
+  return 'Cartão na entrega'
 }
 
 export const DELIVERY_LABEL: Record<DeliveryType, string> = {

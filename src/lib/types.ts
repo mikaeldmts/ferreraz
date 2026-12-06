@@ -2,6 +2,23 @@ export type OrderStatus = 'received' | 'preparing' | 'out_for_delivery' | 'compl
 export type OrderSource = 'site' | 'ifood' | '99food' | 'manual'
 export type DeliveryType = 'delivery' | 'pickup'
 export type PaymentMethod = 'pix' | 'card' | 'cash'
+/** Quando o cliente paga: agora (online, Mercado Pago) ou na entrega/retirada. */
+export type PaymentFlow = 'online' | 'on_delivery'
+export type OnlinePaymentMethod = 'pix' | 'card'
+export type OnDeliveryPaymentMethod = 'card' | 'cash'
+export type PaymentStatus = 'pending' | 'in_process' | 'approved' | 'rejected' | 'canceled' | 'refunded'
+
+export interface OrderPaymentInfo {
+  provider: 'mercadopago'
+  flow: 'online'
+  method: OnlinePaymentMethod
+  status: PaymentStatus
+  status_detail: string | null
+  payment_id: string | null
+  installments: number
+  amount: number
+  updated_at: string
+}
 
 export interface StoreSettings {
   id: string
@@ -138,6 +155,7 @@ export interface CreateOrderPayload {
   subtotal: number
   total: number
   payment_method: PaymentMethod
+  payment_flow?: PaymentFlow
   change_for: number | null
   notes: string | null
   source?: OrderSource

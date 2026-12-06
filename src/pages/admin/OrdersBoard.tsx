@@ -23,11 +23,13 @@ import {
   formatTime,
   orderCode,
   PAYMENT_LABEL,
+  paymentLabel,
   SOURCE_LABEL,
   STATUS_LABEL,
   STATUS_TONE,
 } from '../../lib/format'
 import { buildStatusMessage, openWhatsapp } from '../../lib/whatsapp'
+import { PAYMENT_STATUS_LABEL, readOrderPayment } from '../../lib/payments'
 import { playNewOrderChime, unlockAudio } from '../../lib/sound'
 import { printOrder } from '../../lib/print'
 import type { Order, OrderStatus } from '../../lib/types'
@@ -300,7 +302,10 @@ export default function OrdersBoard() {
                       )}
 
                       <div className="mt-1.5 flex items-center justify-between text-[10px] text-zinc-500">
-                        <span>{PAYMENT_LABEL[order.payment_method]}</span>
+                        <span className="flex items-center gap-1">
+                          {paymentLabel(order.payment_method, readOrderPayment(order)?.flow, order.change_for)}
+                          <PaymentBadge order={order} />
+                        </span>
                         <strong className="text-xs text-white">{brl(order.total)}</strong>
                       </div>
 
@@ -382,6 +387,24 @@ export default function OrdersBoard() {
         />
       )}
     </div>
+  )
+}
+
+function PaymentBadge({ order }: { order: Order }) {
+  const payment = readOrderPayment(order)
+  if (!payment) return null
+
+  const tone =
+    payment.status === 'approved'
+      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+      : payment.status === 'rejected' || payment.status === 'canceled'
+        ? 'border-red-500/40 bg-red-500/15 text-red-300'
+        : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+
+  return (
+    <span className={`rounded border px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide ${tone}`}>
+      {PAYMENT_STATUS_LABEL[payment.status]}
+    </span>
   )
 }
 

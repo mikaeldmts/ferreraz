@@ -1,4 +1,5 @@
-import { brl, DELIVERY_LABEL, PAYMENT_LABEL, formatDateTime, orderCode, SOURCE_LABEL } from './format'
+import { brl, DELIVERY_LABEL, formatDateTime, orderCode, paymentLabel, SOURCE_LABEL } from './format'
+import { readOrderPayment } from './payments'
 import type { Order, StoreSettings } from './types'
 
 /** Imprime a comanda em uma janela limpa, formatada para bobinas de 58mm/80mm. */
@@ -18,10 +19,7 @@ export function printOrder(order: Order, settings: Pick<StoreSettings, 'store_na
     })
     .join('')
 
-  const payment =
-    order.payment_method === 'cash' && order.change_for
-      ? `${PAYMENT_LABEL.cash} (troco p/ ${brl(order.change_for)})`
-      : PAYMENT_LABEL[order.payment_method]
+  const payment = paymentLabel(order.payment_method, readOrderPayment(order)?.flow, order.change_for)
 
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8" />
   <title>Comanda ${orderCode(order.order_number)}</title>

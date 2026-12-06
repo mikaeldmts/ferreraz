@@ -1,15 +1,30 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Copy, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { Check, ChevronLeft, Clock, CreditCard, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { brl, normalizeWhatsapp, orderCode, onlyDigits } from '../../lib/format'
 import { buildOrderMessage, openWhatsapp } from '../../lib/whatsapp'
+import {
+  cardErrorMessage,
+  createCardCharge,
+  createPixCharge,
+  fetchPaymentConfig,
+  type CardChargeInput,
+  type PaymentConfig,
+  type PixCharge,
+} from '../../lib/payments'
+import PaymentSection from '../checkout/PaymentSection'
+import { CardForm, type CardFormHandle } from '../checkout/CardForm'
+import PixPanel from '../checkout/PixPanel'
 import type {
   CartLine,
   CreateOrderPayload,
   CreatedOrder,
   DeliveryFee,
   DeliveryType,
+  OnDeliveryPaymentMethod,
+  OnlinePaymentMethod,
+  PaymentFlow,
   PaymentMethod,
   StoreSettings,
 } from '../../lib/types'
@@ -28,6 +43,13 @@ interface CartDrawerProps {
 
 const PICKUP_LABEL = 'Retirada no balcão'
 
+type Result = {
+  kind: 'paid' | 'pending' | 'delivery'
+  orderNumber: number
+  message: string
+  phone: string
+}
+
 export default function CartDrawer({
   open,
   onClose,
@@ -44,13 +66,21 @@ export default function CartDrawer({
   const [address, setAddress] = useState('')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [payment, setPayment] = useState<PaymentMethod>('pix')
+  const [flow, setFlow] = useState<PaymentFlow>('on_delivery')
+  const [onlineMethod, setOnlineMethod] = useState<OnlinePaymentMethod>('pix')
+  const [deliveryMethod, setDeliveryMethod] = useState<OnDeliveryPaymentMethod>('cash')
   const [changeFor, setChangeFor] = useState('')
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [cardBusy, setCardBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<{ orderNumber: number; message: string; phone: string } | null>(null)
-  const [copied, setCopied] = useState(false)
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig | null>(null)
+  const [pix, setPix] = useState<PixCharge | null>(null)
+  const [placed, setPlaced] = useState<{ id: string; number: number } | null>(null)
+  const [result, setResult] = useState<Result | null>(null)
+
+  const cardFormRef = useRef<CardFormHandle>(null)
+  const lastPayload = useRef<CreateOrderPayload | null>(null)
 
   const deliveryOptions = useMemo(
     () => deliveryFees.filter((fee) => fee.neighborhood !== PICKUP_LABEL),
@@ -62,6 +92,8 @@ export default function CartDrawer({
   const total = subtotal + deliveryFee
   const storeOpen = settings?.is_open ?? false
 
+  const paymentMethod: PaymentMethod = flow === 'online' ? onlineMethod : deliveryMethod
+
   useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden'
@@ -71,53 +103,22 @@ export default function CartDrawer({
     }
   }, [open])
 
-  const resetCheckout = () => {
-    setChangeFor('')
-    setNotes('')
-    setError(null)
-  }
+  // Só consulta a configuração do Mercado Pago quando o carrinho abre com itens.
+  useEffect(() => {
+    if (!open || lines.length === 0) return
+    let active = true
+    void fetchPaymentConfig().then((config) => {
+      if (!active) return
+      setPaymentConfig(config)
+      if (!config.enabled) setFlow('on_delivery')
+    })
+    return () => {
+      active = false
+    }
+  }, [open, lines.length])
 
-  const handleCopyPix = async () => {
-    if (!settings?.pix_key) return
-    try {
-      await navigator.clipboard.writeText(settings.pix_key)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setError('Não foi possível copiar a chave Pix neste navegador.')
-    }
-  }
-
-  const handleSubmit = async () => {
-    setError(null)
-
-    if (!settings) {
-      setError('Loja indisponível no momento.')
-      return
-    }
-    if (!storeOpen) {
-      setError('A loja está fechada agora. Volte no horário de funcionamento.')
-      return
-    }
-    if (lines.length === 0) return
-    if (name.trim().length < 2) {
-      setError('Informe seu nome para o pedido.')
-      return
-    }
-    if (onlyDigits(phone).length < 10) {
-      setError('Informe um WhatsApp válido com DDD.')
-      return
-    }
-    if (deliveryType === 'delivery' && (!neighborhood || address.trim().length < 6)) {
-      setError('Escolha o bairro e preencha o endereço completo.')
-      return
-    }
-    if (settings.min_order > 0 && total < settings.min_order) {
-      setError(`Pedido mínimo de ${brl(settings.min_order)}.`)
-      return
-    }
-
-    const payload: CreateOrderPayload = {
+  const buildPayload = useCallback(
+    (): CreateOrderPayload => ({
       customer_name: name.trim(),
       customer_phone: normalizeWhatsapp(phone),
       delivery_type: deliveryType,
@@ -126,8 +127,12 @@ export default function CartDrawer({
       delivery_fee: deliveryFee,
       subtotal,
       total,
-      payment_method: payment,
-      change_for: payment === 'cash' && changeFor ? Number(changeFor.replace(',', '.')) : null,
+      payment_method: paymentMethod,
+      payment_flow: flow,
+      change_for:
+        flow === 'on_delivery' && deliveryMethod === 'cash' && changeFor
+          ? Number(changeFor.replace(',', '.'))
+          : null,
       notes: notes.trim() || null,
       source: 'site',
       items: lines.map((line) => ({
@@ -139,25 +144,141 @@ export default function CartDrawer({
         notes: line.notes || null,
         total: line.unitPrice * line.quantity,
       })),
+    }),
+    [
+      address,
+      changeFor,
+      deliveryFee,
+      deliveryMethod,
+      deliveryType,
+      flow,
+      lines,
+      name,
+      neighborhood,
+      notes,
+      paymentMethod,
+      phone,
+      subtotal,
+      total,
+    ],
+  )
+
+  const validate = () => {
+    if (!settings) return 'Loja indisponível no momento.'
+    if (!storeOpen) return 'A loja está fechada agora. Volte no horário de funcionamento.'
+    if (lines.length === 0) return 'Seu carrinho está vazio.'
+    if (name.trim().length < 2) return 'Informe seu nome para o pedido.'
+    if (onlyDigits(phone).length < 10) return 'Informe um WhatsApp válido com DDD.'
+    if (deliveryType === 'delivery' && (!neighborhood || address.trim().length < 6)) {
+      return 'Escolha o bairro e preencha o endereço completo.'
+    }
+    if (settings.min_order > 0 && total < settings.min_order) {
+      return `Pedido mínimo de ${brl(settings.min_order)}.`
+    }
+    return null
+  }
+
+  const ensureOrder = async () => {
+    if (placed) return placed
+
+    const payload = buildPayload()
+    const { data, error: rpcError } = await supabase.rpc('create_order', { payload })
+    if (rpcError) throw new Error(rpcError.message)
+
+    const created = data as CreatedOrder
+    const next = { id: created.id, number: created.order_number }
+    lastPayload.current = payload
+    setPlaced(next)
+    return next
+  }
+
+  const finish = (kind: Result['kind'], orderNumber: number) => {
+    const payload = lastPayload.current ?? buildPayload()
+    setResult({
+      kind,
+      orderNumber,
+      message: buildOrderMessage(settings ?? { store_name: 'Ferreraz' }, payload, orderNumber),
+      phone: settings?.whatsapp ?? '',
+    })
+    setPix(null)
+    setPlaced(null)
+    clear()
+  }
+
+  const payWithPix = async (orderId: string, orderNumber: number) => {
+    const charge = await createPixCharge(orderId)
+    setPix(charge)
+    if (charge.status === 'approved') finish('paid', orderNumber)
+  }
+
+  const handleCardCharge = async (card: CardChargeInput) => {
+    setError(null)
+    setSubmitting(true)
+    try {
+      const order = await ensureOrder()
+      const charge = await createCardCharge(order.id, card)
+
+      if (charge.status === 'approved') finish('paid', order.number)
+      else if (charge.status === 'rejected' || charge.status === 'canceled') {
+        setError(cardErrorMessage(charge.statusDetail))
+      } else {
+        finish('pending', order.number)
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não conseguimos cobrar o cartão. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+      setCardBusy(false)
+    }
+  }
+
+  const handleSubmit = async () => {
+    setError(null)
+
+    const problem = validate()
+    if (problem) {
+      setError(problem)
+      return
     }
 
     setSubmitting(true)
     try {
-      const { data, error: rpcError } = await supabase.rpc('create_order', { payload })
-      if (rpcError) throw new Error(rpcError.message)
+      const order = await ensureOrder()
 
-      const created = data as CreatedOrder
-      const message = buildOrderMessage(settings, payload, created.order_number)
-      openWhatsapp(settings.whatsapp, message)
+      if (flow === 'on_delivery') {
+        const payload = lastPayload.current ?? buildPayload()
+        const message = buildOrderMessage(settings ?? { store_name: 'Ferreraz' }, payload, order.number)
+        openWhatsapp(settings?.whatsapp ?? '', message)
+        setResult({ kind: 'delivery', orderNumber: order.number, message, phone: settings?.whatsapp ?? '' })
+        setPlaced(null)
+        clear()
+        return
+      }
 
-      setSuccess({ orderNumber: created.order_number, message, phone: settings.whatsapp })
-      clear()
-      resetCheckout()
+      if (onlineMethod === 'pix') {
+        await payWithPix(order.id, order.number)
+        return
+      }
+
+      // Cartão: o formulário valida os campos e tokeniza antes de chamar a API.
+      cardFormRef.current?.submit()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não conseguimos registrar seu pedido. Tente novamente.')
     } finally {
-      setSubmitting(false)
+      // No cartão quem libera o botão é o fim da tokenização (handleCardCharge).
+      if (!(flow === 'online' && onlineMethod === 'card')) setSubmitting(false)
     }
+  }
+
+  const submitLabel = (() => {
+    if (flow === 'online' && onlineMethod === 'pix') return `Gerar Pix de ${brl(total)}`
+    if (flow === 'online' && onlineMethod === 'card') return `Pagar ${brl(total)} no cartão`
+    return `Finalizar pedido · ${brl(total)}`
+  })()
+
+  const resetToForm = () => {
+    setPix(null)
+    setError(null)
   }
 
   return (
@@ -176,16 +297,26 @@ export default function CartDrawer({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 32, stiffness: 300 }}
-            className="relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-zinc-900 sm:max-h-none sm:w-[420px] sm:rounded-none sm:rounded-l-3xl"
+            className="relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-zinc-900 sm:max-h-none sm:w-[430px] sm:rounded-none sm:rounded-l-3xl"
             role="dialog"
             aria-modal="true"
             aria-label="Carrinho"
           >
             <header className="flex shrink-0 items-center justify-between border-b border-zinc-800 px-4 py-3.5">
               <div className="flex items-center gap-2">
+                {pix && (
+                  <button
+                    type="button"
+                    onClick={resetToForm}
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                    aria-label="Voltar para o carrinho"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                )}
                 <ShoppingBag className="h-4 w-4 text-brasa-500" />
                 <h2 className="font-display text-lg font-bold text-white">
-                  {success ? 'Pedido enviado' : 'Seu pedido'}
+                  {result ? 'Pedido enviado' : pix ? 'Pague com Pix' : 'Seu pedido'}
                 </h2>
               </div>
               <button
@@ -198,39 +329,17 @@ export default function CartDrawer({
               </button>
             </header>
 
-            {success ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-12 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
-                  <Check className="h-8 w-8" strokeWidth={3} />
+            {result ? (
+              <ResultView result={result} onClose={onClose} onReset={() => setResult(null)} />
+            ) : pix ? (
+              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+                <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/50 px-3 py-2">
+                  <span className="text-xs text-zinc-400">Pedido</span>
+                  <span className="font-display text-sm font-bold text-white">
+                    {orderCode(placed?.number ?? 0)}
+                  </span>
                 </div>
-                <div className="space-y-1">
-                  <p className="font-display text-2xl font-bold text-white">
-                    Pedido {orderCode(success.orderNumber)}
-                  </p>
-                  <p className="text-sm text-zinc-400">
-                    Registramos no painel e abrimos o WhatsApp da loja com todos os detalhes. Se a janela não abriu,
-                    use o botão abaixo.
-                  </p>
-                </div>
-                <div className="flex w-full flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openWhatsapp(success.phone, success.message)}
-                    className="btn-primary w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-zinc-950 shadow-emerald-600/20"
-                  >
-                    Reenviar no WhatsApp
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSuccess(null)
-                      onClose()
-                    }}
-                    className="btn-ghost w-full"
-                  >
-                    Ver cardápio novamente
-                  </button>
-                </div>
+                <PixPanel charge={pix} amount={total} onApproved={() => finish('paid', placed?.number ?? 0)} />
               </div>
             ) : (
               <>
@@ -377,58 +486,29 @@ export default function CartDrawer({
                         />
                       </section>
 
-                      <section className="space-y-2">
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Pagamento</h3>
-                        <div className="grid grid-cols-3 gap-2">
-                          {(
-                            [
-                              { id: 'pix', label: 'Pix' },
-                              { id: 'card', label: 'Cartão' },
-                              { id: 'cash', label: 'Dinheiro' },
-                            ] as { id: PaymentMethod; label: string }[]
-                          ).map((option) => (
-                            <button
-                              key={option.id}
-                              type="button"
-                              onClick={() => setPayment(option.id)}
-                              className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${
-                                payment === option.id
-                                  ? 'border-brasa-500/60 bg-brasa-500/10 text-brasa-300'
-                                  : 'border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:border-zinc-700'
-                              }`}
-                            >
-                              {option.label}
-                            </button>
-                          ))}
-                        </div>
-
-                        {payment === 'pix' && settings?.pix_key && (
-                          <div className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5">
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[10px] uppercase tracking-wider text-zinc-500">Chave Pix</p>
-                              <p className="truncate text-xs font-medium text-zinc-200">{settings.pix_key}</p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={handleCopyPix}
-                              className="flex items-center gap-1 rounded-lg border border-zinc-700 px-2 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:border-brasa-500/60 hover:text-brasa-300"
-                            >
-                              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                              {copied ? 'Copiado' : 'Copiar'}
-                            </button>
-                          </div>
-                        )}
-
-                        {payment === 'cash' && (
-                          <input
-                            value={changeFor}
-                            onChange={(event) => setChangeFor(event.target.value)}
-                            placeholder="Troco para quanto? (ex: 100,00)"
-                            inputMode="decimal"
-                            className="field"
+                      <PaymentSection
+                        flow={flow}
+                        onFlowChange={(next) => {
+                          setFlow(next)
+                          setError(null)
+                        }}
+                        config={paymentConfig}
+                        onlineMethod={onlineMethod}
+                        onOnlineMethodChange={setOnlineMethod}
+                        deliveryMethod={deliveryMethod}
+                        onDeliveryMethodChange={setDeliveryMethod}
+                        changeFor={changeFor}
+                        onChangeFor={setChangeFor}
+                        cardForm={
+                          <CardForm
+                            ref={cardFormRef}
+                            publicKey={paymentConfig?.publicKey ?? null}
+                            amount={total}
+                            onCharge={(card) => void handleCardCharge(card)}
+                            onBusyChange={setCardBusy}
                           />
-                        )}
-                      </section>
+                        }
+                      />
 
                       <section className="space-y-2">
                         <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
@@ -467,7 +547,7 @@ export default function CartDrawer({
                     </dl>
 
                     {error && (
-                      <p className="mt-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                      <p className="mt-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs leading-relaxed text-red-300">
                         {error}
                       </p>
                     )}
@@ -481,14 +561,25 @@ export default function CartDrawer({
 
                     <button
                       type="button"
-                      onClick={handleSubmit}
-                      disabled={submitting || !storeOpen}
-                      className="btn-primary mt-3 w-full bg-gradient-to-r from-emerald-500 to-emerald-600 py-3 text-zinc-950 shadow-emerald-600/25"
+                      onClick={() => void handleSubmit()}
+                      disabled={submitting || cardBusy || !storeOpen}
+                      className={`btn-primary mt-3 w-full py-3 ${
+                        flow === 'online'
+                          ? 'bg-gradient-to-r from-brasa-500 to-brasa-600 text-zinc-950 shadow-brasa-600/25'
+                          : 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-zinc-950 shadow-emerald-600/25'
+                      }`}
                     >
-                      {submitting ? 'Enviando pedido…' : `Finalizar no WhatsApp · ${brl(total)}`}
+                      {submitting || cardBusy ? 'Processando…' : submitLabel}
                     </button>
-                    <p className="mt-2 text-center text-[10px] leading-relaxed text-zinc-500">
-                      O pedido é registrado no painel da loja e você recebe a confirmação pelo WhatsApp.
+                    <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[10px] leading-relaxed text-zinc-500">
+                      {flow === 'online' ? (
+                        <>
+                          <CreditCard className="h-3 w-3" />
+                          Pagamento processado pelo Mercado Pago · pedido segue para a cozinha automaticamente
+                        </>
+                      ) : (
+                        'O pedido é registrado no painel da loja e você recebe a confirmação pelo WhatsApp.'
+                      )}
                     </p>
                   </footer>
                 )}
@@ -498,5 +589,65 @@ export default function CartDrawer({
         </motion.div>
       )}
     </AnimatePresence>
+  )
+}
+
+function ResultView({
+  result,
+  onClose,
+  onReset,
+}: {
+  result: Result
+  onClose: () => void
+  onReset: () => void
+}) {
+  const tone =
+    result.kind === 'paid'
+      ? { ring: 'bg-emerald-500/15 text-emerald-400', title: 'Pagamento confirmado' }
+      : result.kind === 'pending'
+        ? { ring: 'bg-amber-500/15 text-amber-300', title: 'Pagamento em análise' }
+        : { ring: 'bg-emerald-500/15 text-emerald-400', title: 'Pedido enviado' }
+
+  const copy =
+    result.kind === 'paid'
+      ? 'Pagamento aprovado pelo Mercado Pago. Seu pedido já foi para a fila da chapa.'
+      : result.kind === 'pending'
+        ? 'O banco ainda está analisando o pagamento. Assim que aprovar, o pedido segue para a cozinha.'
+        : 'Registramos no painel e abrimos o WhatsApp da loja com todos os detalhes. Se a janela não abriu, use o botão abaixo.'
+
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+      <div className={`flex h-16 w-16 items-center justify-center rounded-full ${tone.ring}`}>
+        {result.kind === 'pending' ? (
+          <Clock className="h-8 w-8" strokeWidth={2.4} />
+        ) : (
+          <Check className="h-8 w-8" strokeWidth={3} />
+        )}
+      </div>
+      <div className="space-y-1">
+        <p className="font-display text-2xl font-bold text-white">Pedido {orderCode(result.orderNumber)}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-brasa-400">{tone.title}</p>
+        <p className="pt-1 text-sm leading-relaxed text-zinc-400">{copy}</p>
+      </div>
+      <div className="flex w-full flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => openWhatsapp(result.phone, result.message)}
+          className="btn-primary w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-zinc-950 shadow-emerald-600/20"
+        >
+          Acompanhar no WhatsApp
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onReset()
+            onClose()
+          }}
+          className="btn-ghost w-full"
+        >
+          Ver cardápio novamente
+        </button>
+      </div>
+    </div>
   )
 }

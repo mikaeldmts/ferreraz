@@ -1,4 +1,4 @@
-import { brl, DELIVERY_LABEL, PAYMENT_LABEL, orderCode, onlyDigits } from './format'
+import { brl, DELIVERY_LABEL, orderCode, onlyDigits, paymentLabel } from './format'
 import type { CreateOrderPayload, Order, OrderStatus, StoreSettings } from './types'
 
 const line = (label: string, value: string | number | null | undefined) =>
@@ -19,10 +19,7 @@ export function buildOrderMessage(
     })
     .join('\n')
 
-  const payment =
-    payload.payment_method === 'cash' && payload.change_for
-      ? `${PAYMENT_LABEL.cash} (troco para ${brl(payload.change_for)})`
-      : PAYMENT_LABEL[payload.payment_method]
+  const payment = paymentLabel(payload.payment_method, payload.payment_flow, payload.change_for)
 
   const header = `*${settings.store_name.toUpperCase()} — NOVO PEDIDO ${orderCode(orderNumber)}*\n\n`
 
