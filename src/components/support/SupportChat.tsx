@@ -93,7 +93,7 @@ export default function SupportChat() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-brasa-500/40 bg-zinc-900 text-brasa-400 shadow-xl shadow-zinc-950/60 transition hover:scale-105 hover:text-brasa-300"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-brasa-500/40 bg-zinc-900 text-brasa-400 shadow-xl shadow-zinc-950/60 transition hover:scale-105 hover:text-brasa-300"
           aria-label="Falar com o Sous Chef"
           title="Sous Chef · atendimento"
         >
@@ -102,7 +102,7 @@ export default function SupportChat() {
       )}
 
       {open && (
-        <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex max-h-[78vh] flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 shadow-2xl shadow-zinc-950/70 sm:left-4 sm:right-auto sm:w-[390px]">
+        <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex max-h-[78vh] flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 shadow-2xl shadow-zinc-950/70 sm:inset-x-auto sm:right-4 sm:w-[390px]">
           <header className="flex shrink-0 items-center gap-2.5 border-b border-zinc-800 bg-zinc-900/95 px-3.5 py-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brasa-500/15 text-brasa-400">
               <ChefHat className="h-5 w-5" />
