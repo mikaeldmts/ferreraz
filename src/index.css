@@ -44,12 +44,17 @@
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Bloqueia pinch-zoom; rolagem e duplo toque seguem funcionando como toque. */
+    touch-action: pan-x pan-y;
   }
 
   body {
     @apply bg-zinc-950 text-zinc-100 antialiased;
     font-family: var(--font-sans);
     overscroll-behavior-y: none;
+    touch-action: pan-x pan-y;
   }
 
   h1,
@@ -93,7 +98,8 @@
 }
 
 @utility field {
-  @apply w-full rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-2.5 text-sm outline-none transition focus:border-brasa-500/70 focus:ring-2 focus:ring-brasa-500/20;
+  /* 16px no celular evita o zoom automático do iOS ao focar o campo. */
+  @apply w-full rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-2.5 text-base outline-none transition focus:border-brasa-500/70 focus:ring-2 focus:ring-brasa-500/20 sm:text-sm;
 }
 
 @utility btn-primary {
