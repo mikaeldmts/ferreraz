@@ -161,16 +161,16 @@ export default function MenuPage() {
           onClick={cart.openCart}
           className="animate-float-in fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-1/2 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-brasa-500 to-brasa-600 px-4 py-2 text-zinc-950 shadow-2xl shadow-brasa-900/50"
         >
-          <span className="flex items-center gap-2 text-sm font-bold">
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950/15">
-              <ShoppingBag className="h-4 w-4" />
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-950 px-1 text-[10px] font-bold text-brasa-400">
+          <span className="flex items-center gap-2 text-xs font-bold">
+            <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-zinc-950/15">
+              <ShoppingBag className="h-3.5 w-3.5" />
+              <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-zinc-950 px-1 text-[9px] font-bold text-brasa-400">
                 {cart.count}
               </span>
             </span>
             Ver carrinho
           </span>
-          <span className="font-display text-base font-extrabold">{brl(cart.subtotal)}</span>
+          <span className="font-display text-sm font-extrabold">{brl(cart.subtotal)}</span>
         </button>
       )}
 
