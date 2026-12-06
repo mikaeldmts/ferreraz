@@ -1,5 +1,4 @@
 import { Clock, MapPin, Timer } from 'lucide-react'
-import EmberParticles from '../EmberParticles'
 import type { StoreSettings } from '../../lib/types'
 
 interface StoreHeaderProps {
@@ -13,8 +12,7 @@ export default function StoreHeader({ settings, loading }: StoreHeaderProps) {
   const logo = settings?.logo_url ?? 'https://i.ibb.co/PsfwSyZm/IMG-1620.jpg'
 
   return (
-    <header className="relative overflow-hidden border-b border-zinc-800/80 bg-gradient-to-b from-zinc-900 via-zinc-950 to-zinc-950">
-      <EmberParticles count={24} />
+    <header className="relative overflow-hidden border-b border-zinc-800/80 bg-gradient-to-b from-zinc-900/80 via-zinc-950/50 to-transparent">
       <div
         className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-brasa-600/20 blur-3xl"
         aria-hidden="true"

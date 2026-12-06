@@ -5,6 +5,7 @@ import { Loader2, Lock, ShoppingBag } from 'lucide-react'
 import StoreHeader from '../components/menu/StoreHeader'
 import CategoryBar from '../components/menu/CategoryBar'
 import ProductCard from '../components/menu/ProductCard'
+import EmberParticles from '../components/EmberParticles'
 import ProductModal from '../components/menu/ProductModal'
 import CartDrawer from '../components/menu/CartDrawer'
 import { useCart } from '../context/CartContext'
@@ -66,7 +67,8 @@ export default function MenuPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-28">
+    <div className="relative min-h-screen pb-28">
+      <EmberParticles count={34} fixed className="-z-10" />
       <StoreHeader settings={data.settings} loading={loading} />
 
       <CategoryBar categories={categoriesWithProducts} activeId={activeCategory} onSelect={goToCategory} />
