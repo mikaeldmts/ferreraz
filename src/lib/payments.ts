@@ -72,6 +72,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(message)
   }
 
+  // Uma resposta que não é JSON (ex.: o servidor devolveu o HTML do site) não
+  // pode passar adiante: sem isso o checkout ficaria preso em "verificando".
+  if (!body || typeof body !== 'object') {
+    throw new Error('Resposta inesperada do servidor de pagamentos.')
+  }
+
   return body as T
 }
 
