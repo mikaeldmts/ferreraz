@@ -7,6 +7,7 @@ import { CartProvider } from './context/CartContext'
 
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
 const OrdersBoard = lazy(() => import('./pages/admin/OrdersBoard'))
+const SupportPage = lazy(() => import('./pages/admin/SupportPage'))
 const ProductsPage = lazy(() => import('./pages/admin/ProductsPage'))
 const CategoriesPage = lazy(() => import('./pages/admin/CategoriesPage'))
 const AddonsPage = lazy(() => import('./pages/admin/AddonsPage'))
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<OrdersBoard />} />
             <Route path="produtos" element={<ProductsPage />} />
+            <Route path="atendimentos" element={<SupportPage />} />
             <Route path="categorias" element={<CategoriesPage />} />
             <Route path="adicionais" element={<AddonsPage />} />
             <Route path="entregas" element={<DeliveryPage />} />

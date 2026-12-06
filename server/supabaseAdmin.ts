@@ -21,7 +21,8 @@ function config() {
   return { url, key }
 }
 
-async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Acesso com service_role: usado pelas funções da Vercel, nunca pelo navegador. */
+export async function adminRest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { url, key } = config()
   const response = await fetch(`${url}/rest/v1${path}`, {
     ...init,
@@ -46,6 +47,7 @@ async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
 export interface OrderRow {
   id: string
   order_number: number
+  order_code: string | null
   total: number
   status: string
   customer_name: string
@@ -54,8 +56,8 @@ export interface OrderRow {
 }
 
 export async function fetchOrder(orderId: string): Promise<OrderRow | null> {
-  const rows = await rest<OrderRow[]>(
-    `/orders?select=id,order_number,total,status,customer_name,customer_phone,raw_payload&id=eq.${encodeURIComponent(
+  const rows = await adminRest<OrderRow[]>(
+    `/orders?select=id,order_number,order_code,total,status,customer_name,customer_phone,raw_payload&id=eq.${encodeURIComponent(
       orderId,
     )}&limit=1`,
   )
@@ -64,8 +66,44 @@ export async function fetchOrder(orderId: string): Promise<OrderRow | null> {
 
 export async function saveOrderPayment(order: OrderRow, payment: OrderPaymentInfo) {
   const raw = order.raw_payload && typeof order.raw_payload === 'object' ? order.raw_payload : {}
-  await rest(`/orders?id=eq.${encodeURIComponent(order.id)}`, {
+  await adminRest(`/orders?id=eq.${encodeURIComponent(order.id)}`, {
     method: 'PATCH',
     body: JSON.stringify({ raw_payload: { ...raw, payment, payment_provider: 'mercadopago' } }),
   })
+}
+
+export interface AssistantOrderItem {
+  product_name: string
+  quantity: number
+  addons: { name?: string }[] | null
+  total: number
+}
+
+export interface AssistantOrder extends OrderRow {
+  subtotal: number
+  delivery_type: string
+  created_at: string
+  order_items: AssistantOrderItem[]
+}
+
+/** Busca pública do Sous Chef: somente pelo código aleatório, nunca pelo número sequencial. */
+export async function findOrderByCode(code: string): Promise<AssistantOrder | null> {
+  const rows = await adminRest<AssistantOrder[]>(
+    `/orders?select=id,order_number,order_code,status,total,subtotal,delivery_type,created_at,order_items(product_name,quantity,addons,total)&order_code=eq.${encodeURIComponent(
+      code,
+    )}&limit=1`,
+  )
+  return rows[0] ?? null
+}
+
+export interface MenuProduct {
+  name: string
+  description: string | null
+  price: number
+}
+
+export async function listAvailableProducts(): Promise<MenuProduct[]> {
+  return adminRest<MenuProduct[]>(
+    '/products?select=name,description,price&is_available=eq.true&order=sort_order.asc&limit=80',
+  )
 }

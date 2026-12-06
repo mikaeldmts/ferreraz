@@ -16,7 +16,8 @@ interface RequestBody {
   }
 }
 
-const orderCode = (orderNumber: number) => `#${String(orderNumber).padStart(4, '0')}`
+const orderCode = (code: string | null, orderNumber: number) =>
+  code ? `#${code}` : `#${String(orderNumber).padStart(4, '0')}`
 
 /** E-mail do pagador: o pedido não coleta e-mail, então derivamos do WhatsApp. */
 function payerEmail(provided: string | undefined, order: OrderRow) {
@@ -70,7 +71,7 @@ async function handler(request: Request) {
     const { firstName, lastName } = splitName(order.customer_name)
     const base = {
       amount,
-      description: `Pedido ${orderCode(order.order_number)} · Ferreraz`,
+      description: `Pedido ${orderCode(order.order_code, order.order_number)} · Ferreraz`,
       orderId: order.id,
       notificationUrl: `${origin}/api/mercadopago/webhook`,
       payer: { firstName, lastName, email: payerEmail(body?.card?.payerEmail, order) },

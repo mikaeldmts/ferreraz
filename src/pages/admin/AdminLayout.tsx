@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   Bike,
   ClipboardList,
+  Headset,
   Loader2,
   LogOut,
   Package,
@@ -22,6 +23,7 @@ export interface AdminOutletContext {
 
 const NAV = [
   { to: '/admin', label: 'Pedidos', icon: ClipboardList, end: true },
+  { to: '/admin/atendimentos', label: 'Atendimentos', icon: Headset },
   { to: '/admin/produtos', label: 'Produtos', icon: Package },
   { to: '/admin/categorias', label: 'Categorias', icon: Tag },
   { to: '/admin/adicionais', label: 'Adicionais', icon: PlusCircle },

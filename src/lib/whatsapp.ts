@@ -7,7 +7,7 @@ const line = (label: string, value: string | number | null | undefined) =>
 export function buildOrderMessage(
   settings: Pick<StoreSettings, 'store_name'>,
   payload: CreateOrderPayload,
-  orderNumber: number,
+  orderCodeValue: string,
 ): string {
   const items = payload.items
     .map((item) => {
@@ -21,7 +21,7 @@ export function buildOrderMessage(
 
   const payment = paymentLabel(payload.payment_method, payload.payment_flow, payload.change_for)
 
-  const header = `*${settings.store_name.toUpperCase()} — NOVO PEDIDO ${orderCode(orderNumber)}*\n\n`
+  const header = `*${settings.store_name.toUpperCase()} — NOVO PEDIDO ${orderCode(orderCodeValue)}*\n\n`
 
   const body =
     `${items}\n\n` +
@@ -41,7 +41,7 @@ export function buildOrderMessage(
 
 export function buildStatusMessage(order: Order, status: OrderStatus, storeName: string): string {
   const greeting = `Oi, ${order.customer_name.split(' ')[0]}! Aqui é a ${storeName}.`
-  const code = orderCode(order.order_number)
+  const code = orderCode(order.order_code, order.order_number)
   const map: Record<OrderStatus, string> = {
     received: `Recebemos seu pedido ${code} e ele já entrou na fila da chapa. 🔥`,
     preparing: `Seu pedido ${code} está na chapa agora. 👨‍🍳`,

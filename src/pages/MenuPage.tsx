@@ -5,6 +5,7 @@ import StoreHeader from '../components/menu/StoreHeader'
 import CategoryBar from '../components/menu/CategoryBar'
 import ProductCard from '../components/menu/ProductCard'
 import EmberParticles from '../components/EmberParticles'
+import SupportChat from '../components/support/SupportChat'
 import { useCart } from '../context/CartContext'
 import { useAddonGroupsFor, useMenu } from '../hooks/useMenu'
 import { brl } from '../lib/format'
@@ -172,6 +173,8 @@ export default function MenuPage() {
           <span className="font-display text-base font-extrabold">{brl(cart.subtotal)}</span>
         </button>
       )}
+
+      <SupportChat />
 
       {uiLoaded && (
         <Suspense fallback={null}>

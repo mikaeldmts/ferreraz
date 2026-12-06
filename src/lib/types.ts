@@ -112,6 +112,8 @@ export interface OrderItem {
 export interface Order {
   id: string
   order_number: number
+  /** Código público aleatório (7 caracteres) usado para consultar o pedido. */
+  order_code: string
   customer_name: string
   customer_phone: string
   delivery_type: DeliveryType
@@ -173,5 +175,6 @@ export interface CreateOrderPayload {
 export interface CreatedOrder {
   id: string
   order_number: number
+  order_code: string
   created_at: string
 }

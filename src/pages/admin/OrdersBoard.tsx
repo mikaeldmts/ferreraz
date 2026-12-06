@@ -248,7 +248,7 @@ export default function OrdersBoard() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="font-display text-sm font-bold text-white">
-                            {orderCode(order.order_number)}
+                            {orderCode(order.order_code, order.order_number)}
                           </p>
                           <p className="flex items-center gap-1 text-[10px] text-zinc-500">
                             <Clock className="h-2.5 w-2.5" />
@@ -314,6 +314,20 @@ export default function OrdersBoard() {
                           {order.address} {order.neighborhood ? `· ${order.neighborhood}` : ''}
                         </p>
                       )}
+
+                      <select
+                        value={order.status}
+                        onChange={(event) => void setStatus(order.id, event.target.value as OrderStatus)}
+                        className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-300"
+                        aria-label="Alterar status do pedido"
+                        title="Alterar status do pedido"
+                      >
+                        {(Object.keys(STATUS_LABEL) as OrderStatus[]).map((status) => (
+                          <option key={status} value={status}>
+                            {STATUS_LABEL[status]}
+                          </option>
+                        ))}
+                      </select>
 
                       <div className="mt-2 flex items-center gap-1">
                         {NEXT_STATUS[order.status] && (
