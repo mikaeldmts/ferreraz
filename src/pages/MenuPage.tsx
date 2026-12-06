@@ -159,7 +159,7 @@ export default function MenuPage() {
         <button
           type="button"
           onClick={cart.openCart}
-          className="animate-float-in fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-28 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-brasa-500 to-brasa-600 px-4 py-2.5 text-zinc-950 shadow-2xl shadow-brasa-900/50"
+          className="animate-float-in fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-1/2 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-brasa-500 to-brasa-600 px-4 py-2 text-zinc-950 shadow-2xl shadow-brasa-900/50"
         >
           <span className="flex items-center gap-2 text-sm font-bold">
             <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950/15">
