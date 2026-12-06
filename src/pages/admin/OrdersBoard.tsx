@@ -390,7 +390,7 @@ function SummaryCard({ icon, label, value }: { icon: React.ReactNode; label: str
     <div className="card-dark p-3">
       <div className="flex items-center gap-1.5 text-brasa-400">
         {icon}
-        <p className="text-[10px] uppercase tracking-wider text-zinc-500">{label}</p>
+        <p className="text-[10px] uppercase leading-tight tracking-wider text-zinc-500">{label}</p>
       </div>
       <p className="mt-1 font-display text-lg font-bold text-white">{value}</p>
     </div>

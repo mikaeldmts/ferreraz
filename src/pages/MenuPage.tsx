@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AlertCircle, Loader2, Lock, ShoppingBag } from 'lucide-react'
+import { Loader2, Lock, ShoppingBag } from 'lucide-react'
 import StoreHeader from '../components/menu/StoreHeader'
 import CategoryBar from '../components/menu/CategoryBar'
 import ProductCard from '../components/menu/ProductCard'
@@ -10,7 +10,6 @@ import CartDrawer from '../components/menu/CartDrawer'
 import { useCart } from '../context/CartContext'
 import { useAddonGroupsFor, useMenu } from '../hooks/useMenu'
 import { brl } from '../lib/format'
-import { isSupabaseConfigured } from '../lib/supabase'
 import type { Product } from '../lib/types'
 
 export default function MenuPage() {
@@ -69,13 +68,6 @@ export default function MenuPage() {
   return (
     <div className="min-h-screen bg-zinc-950 pb-28">
       <StoreHeader settings={data.settings} loading={loading} />
-
-      {!isSupabaseConfigured && (
-        <div className="mx-auto mt-4 flex max-w-3xl items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          Configure as variáveis VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para carregar o cardápio.
-        </div>
-      )}
 
       <CategoryBar categories={categoriesWithProducts} activeId={activeCategory} onSelect={goToCategory} />
 

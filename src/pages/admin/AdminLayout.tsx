@@ -63,7 +63,7 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-zinc-950">
       <header className="sticky top-0 z-30 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3">
           <img
             src={data.settings?.logo_url ?? 'https://i.ibb.co/PsfwSyZm/IMG-1620.jpg'}
             alt="Ferreraz"
@@ -80,7 +80,7 @@ export default function AdminLayout() {
             type="button"
             onClick={toggleStore}
             disabled={toggling || menuLoading}
-            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`flex shrink-0 items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 ${
               isOpen
                 ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
                 : 'border-red-500/40 bg-red-500/10 text-red-300'
@@ -88,7 +88,7 @@ export default function AdminLayout() {
             aria-pressed={isOpen}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${isOpen ? 'bg-emerald-400' : 'bg-red-400'}`} />
-            {isOpen ? 'Loja aberta' : 'Loja fechada'}
+            <span className="hidden sm:inline">{isOpen ? 'Loja aberta' : 'Loja fechada'}</span>
             <span
               className={`relative ml-1 h-4 w-8 rounded-full transition ${
                 isOpen ? 'bg-emerald-500/70' : 'bg-zinc-700'

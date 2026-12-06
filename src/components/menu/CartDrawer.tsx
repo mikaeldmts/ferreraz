@@ -63,10 +63,6 @@ export default function CartDrawer({
   const storeOpen = settings?.is_open ?? false
 
   useEffect(() => {
-    if (settings && settings.min_order > 0) return
-  }, [settings])
-
-  useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden'
       return () => {
