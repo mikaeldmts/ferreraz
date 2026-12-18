@@ -93,7 +93,7 @@ export default function PixPanel({ charge, amount, onApproved }: PixPanelProps) 
           <button
             type="button"
             onClick={() => void copy()}
-            className="btn-ghost w-full border-brasa-500/40 text-brasa-300 hover:bg-brasa-500/10"
+            className="btn-ghost w-full border-toca-500/40 text-toca-300 hover:bg-toca-500/10"
           >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copied ? 'Código copiado' : 'Copiar código Pix'}
@@ -113,7 +113,7 @@ export default function PixPanel({ charge, amount, onApproved }: PixPanelProps) 
           </p>
         ) : (
           <>
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-brasa-500" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-toca-500" />
             <p className="text-[11px] text-zinc-400">Aguardando o pagamento…</p>
             <Clock className="ml-auto h-3 w-3 text-zinc-600" />
             <p className="text-[10px] text-zinc-600">expira em 30 min</p>

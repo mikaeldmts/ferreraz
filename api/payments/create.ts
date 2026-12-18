@@ -23,7 +23,7 @@ function payerEmail(provided: string | undefined, order: OrderRow) {
   const clean = provided?.trim()
   if (clean && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return clean
   const digits = order.customer_phone.replace(/\D/g, '')
-  return `${digits || 'cliente'}@ferreraz.com.br`
+  return `${digits || 'cliente'}@tocadocoelho.com.br`
 }
 
 function splitName(fullName: string) {
@@ -70,7 +70,7 @@ export default async function handler(request: Request) {
     const { firstName, lastName } = splitName(order.customer_name)
     const base = {
       amount,
-      description: `Pedido ${orderCode(order.order_number)} · Ferreraz`,
+      description: `Pedido ${orderCode(order.order_number)} · Toca do Coelho`,
       orderId: order.id,
       notificationUrl: `${origin}/api/mercadopago/webhook`,
       payer: { firstName, lastName, email: payerEmail(body?.card?.payerEmail, order) },

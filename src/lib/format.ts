@@ -44,7 +44,7 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
 export const STATUS_TONE: Record<OrderStatus, string> = {
   received: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
   preparing: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
-  out_for_delivery: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+  out_for_delivery: 'bg-toca-500/15 text-toca-300 border-toca-500/30',
   completed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
   canceled: 'bg-red-500/15 text-red-300 border-red-500/30',
 }

@@ -37,7 +37,7 @@ import type { Order, OrderStatus } from '../../lib/types'
 const COLUMNS: { key: string; title: string; statuses: OrderStatus[]; accent: string }[] = [
   { key: 'received', title: 'Recebidos', statuses: ['received'], accent: 'text-amber-300' },
   { key: 'preparing', title: 'Na chapa', statuses: ['preparing'], accent: 'text-orange-300' },
-  { key: 'out', title: 'Saiu para entrega', statuses: ['out_for_delivery'], accent: 'text-sky-300' },
+  { key: 'out', title: 'Saiu para entrega', statuses: ['out_for_delivery'], accent: 'text-toca-300' },
   { key: 'done', title: 'Concluídos / Cancelados', statuses: ['completed', 'canceled'], accent: 'text-emerald-300' },
 ]
 
@@ -280,14 +280,14 @@ export default function OrdersBoard() {
                       <ul className="mt-2 space-y-1 border-t border-zinc-800 pt-1.5">
                         {(order.order_items ?? []).map((item) => (
                           <li key={item.id} className="text-[11px] text-zinc-300">
-                            <span className="font-semibold text-brasa-400">{item.quantity}x</span> {item.product_name}
+                            <span className="font-semibold text-toca-400">{item.quantity}x</span> {item.product_name}
                             {item.addons.length > 0 && (
                               <span className="block pl-4 text-[10px] leading-snug text-zinc-500">
                                 {item.addons.map((addon) => addon.name).join(' · ')}
                               </span>
                             )}
                             {item.notes && (
-                              <span className="block pl-4 text-[10px] italic leading-snug text-brasa-500/80">
+                              <span className="block pl-4 text-[10px] italic leading-snug text-toca-500/80">
                                 “{item.notes}”
                               </span>
                             )}
@@ -333,7 +333,7 @@ export default function OrdersBoard() {
                               buildStatusMessage(
                                 order,
                                 order.status,
-                                data.settings?.store_name ?? 'Ferreraz',
+                                data.settings?.store_name ?? 'Toca do Coelho',
                               ),
                             )
                           }
@@ -347,7 +347,7 @@ export default function OrdersBoard() {
                           type="button"
                           onClick={() =>
                             printOrder(order, {
-                              store_name: data.settings?.store_name ?? 'Ferreraz',
+                              store_name: data.settings?.store_name ?? 'Toca do Coelho',
                               address: data.settings?.address ?? null,
                             })
                           }
@@ -411,7 +411,7 @@ function PaymentBadge({ order }: { order: Order }) {
 function SummaryCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="card-dark p-3">
-      <div className="flex items-center gap-1.5 text-brasa-400">
+      <div className="flex items-center gap-1.5 text-toca-400">
         {icon}
         <p className="text-[10px] uppercase leading-tight tracking-wider text-zinc-500">{label}</p>
       </div>

@@ -87,7 +87,7 @@ export default function DeliveryPage() {
                   await supabase.from('delivery_fees').update({ is_active: event.target.checked }).eq('id', item.id)
                   await reload()
                 }}
-                className="accent-brasa-500"
+                className="accent-toca-500"
               />
               Ativo
             </label>

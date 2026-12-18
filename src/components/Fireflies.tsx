@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react'
 
-interface Ember {
+interface Firefly {
   x: number
   y: number
   radius: number
-  speed: number
-  drift: number
+  vx: number
+  vy: number
   alpha: number
   hue: number
+  phase: number
+  blink: number
   wobble: number
 }
 
@@ -15,8 +17,8 @@ type Quality = 'low' | 'mid' | 'high'
 
 /**
  * Mede o aparelho pelo que o navegador expõe: número de núcleos, memória
- * aproximada e DPR. Em aparelho modesto menos brasas, menos pixels e metade dos
- * quadros; em desktop nada muda.
+ * aproximada e DPR. Em aparelho modesto menos vagalumes, menos pixels e metade
+ * dos quadros; em desktop nada muda.
  */
 function detectQuality(): Quality {
   if (typeof navigator === 'undefined') return 'high'
@@ -27,8 +29,8 @@ function detectQuality(): Quality {
   return 'high'
 }
 
-interface EmberParticlesProps {
-  /** Quantidade de partículas (o padrão leve é 24). */
+interface FirefliesProps {
+  /** Quantidade de vagalumes (o padrão leve é 24). */
   count?: number
   className?: string
   /** Cobre a viewport inteira e continua visível durante a rolagem. */
@@ -36,10 +38,11 @@ interface EmberParticlesProps {
 }
 
 /**
- * Brasas subindo suavemente, desenhadas em <canvas> puro.
- * Fica sempre atrás do conteúdo e sem captura de cliques.
+ * Vagalumes flutuando devagar no fundo escuro, desenhados em <canvas> puro.
+ * Cada um pisca no próprio ritmo e vaga em volta, mantendo a noite viva sem
+ * subir como brasa. Fica sempre atrás do conteúdo e sem captura de cliques.
  */
-export default function EmberParticles({ count = 24, className = '', fixed = false }: EmberParticlesProps) {
+export default function Fireflies({ count = 24, className = '', fixed = false }: FirefliesProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
@@ -50,45 +53,60 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const quality = detectQuality()
-    const emberCount = quality === 'low' ? Math.min(count, 12) : quality === 'mid' ? Math.min(count, 22) : count
+    const fireflyCount = quality === 'low' ? Math.min(count, 12) : quality === 'mid' ? Math.min(count, 22) : count
     const maxDpr = quality === 'low' ? 1 : quality === 'mid' ? 1.5 : 1.75
     let width = 0
     let height = 0
     let frame = 0
     let frameCount = 0
     let resizeFrame = 0
-    let embers: Ember[] = []
+    let flies: Firefly[] = []
 
-    const createEmber = (areaWidth: number, areaHeight: number, initial = false): Ember => ({
-      x: Math.random() * areaWidth,
-      y: initial ? Math.random() * areaHeight : areaHeight + Math.random() * 40,
-      radius: 1.2 + Math.random() * 2.1,
-      speed: 0.16 + Math.random() * 0.5,
-      drift: (Math.random() - 0.5) * 0.22,
-      alpha: 0.44 + Math.random() * 0.34,
-      hue: 24 + Math.random() * 20,
-      wobble: Math.random() * Math.PI * 2,
-    })
+    const steer = (fly: Firefly) => {
+      const angle = Math.random() * Math.PI * 2
+      const speed = 0.04 + Math.random() * 0.12
+      fly.vx = Math.cos(angle) * speed
+      fly.vy = Math.sin(angle) * speed * 0.7
+    }
+
+    const createFirefly = (areaWidth: number, areaHeight: number): Firefly => {
+      const fly: Firefly = {
+        x: Math.random() * areaWidth,
+        y: Math.random() * areaHeight,
+        radius: 1.1 + Math.random() * 1.7,
+        vx: 0,
+        vy: 0,
+        alpha: 0.38 + Math.random() * 0.42,
+        hue: 44 + Math.random() * 20,
+        phase: Math.random() * Math.PI * 2,
+        blink: 0.5 + Math.random() * 1.1,
+        wobble: Math.random() * Math.PI * 2,
+      }
+      steer(fly)
+      return fly
+    }
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height)
       ctx.globalCompositeOperation = 'lighter'
 
-      for (const ember of embers) {
-        const radius = ember.radius * 3.8
-        const gradient = ctx.createRadialGradient(ember.x, ember.y, 0, ember.x, ember.y, radius)
-        gradient.addColorStop(0, `hsla(${ember.hue}, 100%, 82%, ${ember.alpha})`)
-        gradient.addColorStop(0.35, `hsla(${ember.hue}, 100%, 64%, ${ember.alpha * 0.55})`)
-        gradient.addColorStop(1, `hsla(${ember.hue}, 100%, 52%, 0)`)
+      for (const fly of flies) {
+        const pulse = 0.5 + 0.5 * Math.sin(fly.phase)
+        const glow = fly.alpha * (0.2 + 0.8 * pulse)
+        const radius = fly.radius * 5.2
+        const gradient = ctx.createRadialGradient(fly.x, fly.y, 0, fly.x, fly.y, radius)
+        gradient.addColorStop(0, `hsla(${fly.hue}, 100%, 84%, ${glow})`)
+        gradient.addColorStop(0.32, `hsla(${fly.hue}, 100%, 66%, ${glow * 0.5})`)
+        gradient.addColorStop(1, `hsla(${fly.hue}, 100%, 54%, 0)`)
         ctx.fillStyle = gradient
         ctx.beginPath()
-        ctx.arc(ember.x, ember.y, radius, 0, Math.PI * 2)
+        ctx.arc(fly.x, fly.y, radius, 0, Math.PI * 2)
         ctx.fill()
 
-        // Núcleo quente: é o que faz a brasa aparecer de verdade no fundo escuro.
-        ctx.fillStyle = `hsla(${ember.hue + 8}, 100%, 93%, ${ember.alpha * 0.85})`
+        // Núcleo claro: é o ponto que faz o vagalume aparecer no escuro.
+        ctx.fillStyle = `hsla(${fly.hue + 6}, 100%, 95%, ${glow})`
         ctx.beginPath()
-        ctx.arc(ember.x, ember.y, ember.radius * 0.62, 0, Math.PI * 2)
+        ctx.arc(fly.x, fly.y, fly.radius * 0.55, 0, Math.PI * 2)
         ctx.fill()
       }
 
@@ -96,11 +114,18 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
     }
 
     const tick = () => {
-      for (const ember of embers) {
-        ember.y -= ember.speed
-        ember.wobble += 0.02
-        ember.x += ember.drift + Math.sin(ember.wobble) * 0.22
-        if (ember.y < -12) Object.assign(ember, createEmber(width, height))
+      for (const fly of flies) {
+        fly.phase += 0.03 * fly.blink
+        fly.wobble += 0.014
+        fly.x += fly.vx + Math.sin(fly.wobble) * 0.1
+        fly.y += fly.vy + Math.cos(fly.wobble * 0.8) * 0.08
+        if (Math.random() < 0.004) steer(fly)
+
+        // Atravessa a borda em vez de sumir: o vagalume volta do outro lado.
+        if (fly.x < -24) fly.x = width + 24
+        if (fly.x > width + 24) fly.x = -24
+        if (fly.y < -24) fly.y = height + 24
+        if (fly.y > height + 24) fly.y = -24
       }
       // Em aparelho fraco o movimento continua, mas o canvas só repinta a cada 2 quadros.
       frameCount += 1
@@ -109,8 +134,8 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
     }
 
     /**
-     * Redimensiona sem recriar as brasas: só reescala as posições. No celular a
-     * barra do navegador recolhe durante a rolagem e dispara resize, então
+     * Redimensiona sem recriar os vagalumes: só reescala as posições. No celular
+     * a barra do navegador recolhe durante a rolagem e dispara resize, então
      * recriar tudo aqui fazia as partículas "pularem".
      */
     const resize = () => {
@@ -123,14 +148,14 @@ export default function EmberParticles({ count = 24, className = '', fixed = fal
       canvas.height = Math.floor(nextHeight * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      if (embers.length === 0 || width === 0 || height === 0) {
-        embers = Array.from({ length: emberCount }, () => createEmber(nextWidth, nextHeight, true))
+      if (flies.length === 0 || width === 0 || height === 0) {
+        flies = Array.from({ length: fireflyCount }, () => createFirefly(nextWidth, nextHeight))
       } else {
         const scaleX = nextWidth / width
         const scaleY = nextHeight / height
-        for (const ember of embers) {
-          ember.x = Math.min(ember.x * scaleX, nextWidth + 20)
-          ember.y = Math.min(ember.y * scaleY, nextHeight + 40)
+        for (const fly of flies) {
+          fly.x = Math.min(fly.x * scaleX, nextWidth + 24)
+          fly.y = Math.min(fly.y * scaleY, nextHeight + 24)
         }
       }
 

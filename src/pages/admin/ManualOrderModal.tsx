@@ -155,7 +155,7 @@ export default function ManualOrderModal({ products, deliveryFees, onClose, onCr
                 onClick={() => setDeliveryType(type)}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   deliveryType === type
-                    ? 'border-brasa-500/60 bg-brasa-500/10 text-brasa-300'
+                    ? 'border-toca-500/60 bg-toca-500/10 text-toca-300'
                     : 'border-zinc-800 text-zinc-400'
                 }`}
               >

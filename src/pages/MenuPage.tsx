@@ -1,10 +1,10 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Clock, Loader2, Lock, ShoppingBag } from 'lucide-react'
+import { Clock, Loader2, Lock, Moon, ShoppingBag } from 'lucide-react'
 import StoreHeader from '../components/menu/StoreHeader'
 import CategoryBar from '../components/menu/CategoryBar'
 import ProductCard from '../components/menu/ProductCard'
-import EmberParticles from '../components/EmberParticles'
+import Fireflies from '../components/Fireflies'
 import { useCart } from '../context/CartContext'
 import { useAddonGroupsFor, useMenu } from '../hooks/useMenu'
 import { brl } from '../lib/format'
@@ -79,7 +79,7 @@ export default function MenuPage() {
 
   return (
     <div className="relative min-h-screen pb-28">
-      <EmberParticles count={34} fixed className="-z-10" />
+      <Fireflies count={34} fixed className="-z-10" />
       <StoreHeader settings={data.settings} loading={loading} />
 
       {!closed && (
@@ -141,12 +141,12 @@ export default function MenuPage() {
 
         <footer className="mt-12 space-y-3 border-t border-zinc-800/80 pt-6 text-center">
           <p className="text-xs text-zinc-500">
-            {data.settings?.store_name ?? 'Ferreraz'} · {data.settings?.address ?? 'Lanches noturnos'}
+            {data.settings?.store_name ?? 'Toca do Coelho'} · {data.settings?.address ?? 'Lanches noturnos'}
           </p>
           <button
             type="button"
             onClick={() => navigate('/admin')}
-            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 transition hover:text-brasa-400"
+            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 transition hover:text-toca-400"
           >
             <Lock className="h-3 w-3" />
             Área da loja
@@ -158,12 +158,12 @@ export default function MenuPage() {
         <button
           type="button"
           onClick={cart.openCart}
-          className="animate-float-in fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-brasa-500 to-brasa-600 px-4 py-3.5 text-zinc-950 shadow-2xl shadow-brasa-900/50"
+          className="animate-float-in fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-3xl bg-gradient-to-b from-toca-400 to-toca-600 px-4 py-3.5 text-zinc-950 shadow-2xl shadow-toca-900/50 ring-1 ring-toca-300/40"
         >
           <span className="flex items-center gap-2 text-sm font-bold">
             <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950/15">
               <ShoppingBag className="h-4 w-4" />
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-950 px-1 text-[10px] font-bold text-brasa-400">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-950 px-1 text-[10px] font-bold text-toca-400">
                 {cart.count}
               </span>
             </span>
@@ -202,18 +202,18 @@ export default function MenuPage() {
 function ClosedNotice({ settings }: { settings: StoreSettings | null }) {
   return (
     <div className="card-dark mt-2 flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-500/10 text-red-300">
-        <Lock className="h-6 w-6" />
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-toca-500/15 text-toca-300">
+        <Moon className="h-6 w-6" />
       </div>
       <div className="space-y-1">
-        <h2 className="font-display text-xl font-bold text-white">Estamos fechados agora</h2>
+        <h2 className="font-display text-xl font-extrabold text-white">A toca está descansando agora</h2>
         <p className="max-w-sm text-sm text-zinc-400">
-          O cardápio volta a aparecer quando a loja abrir
-          {settings?.open_time ? `, às ${settings.open_time}` : ''}. A gente se vê já já 🔥
+          O cardápio volta a aparecer quando a toca abrir
+          {settings?.open_time ? `, às ${settings.open_time}` : ''}. A gente se vê já já 🐰
         </p>
       </div>
       <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-950/60 px-3 py-1.5 text-xs text-zinc-400">
-        <Clock className="h-3.5 w-3.5 text-brasa-500" />
+        <Clock className="h-3.5 w-3.5 text-toca-500" />
         {settings?.open_time ?? '18:00'} às {settings?.close_time ?? '23:30'}
       </span>
     </div>

@@ -22,8 +22,8 @@ export default function CategoryBar({ categories, activeId, onSelect }: Category
                   onClick={() => onSelect(category.id)}
                   className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${
                     active
-                      ? 'border-brasa-500 bg-brasa-500 text-zinc-950 shadow-lg shadow-brasa-600/25'
-                      : 'border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                      ? 'border-toca-300/60 bg-gradient-to-b from-toca-400 to-toca-600 text-zinc-950 shadow-lg shadow-toca-700/30'
+                      : 'border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-toca-500/40 hover:text-toca-200'
                   }`}
                   aria-pressed={active}
                 >

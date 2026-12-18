@@ -197,7 +197,7 @@ export default function CartDrawer({
     setResult({
       kind,
       orderNumber,
-      message: buildOrderMessage(settings ?? { store_name: 'Ferreraz' }, payload, orderNumber),
+      message: buildOrderMessage(settings ?? { store_name: 'Toca do Coelho' }, payload, orderNumber),
       phone: settings?.whatsapp ?? '',
     })
     setPix(null)
@@ -247,7 +247,7 @@ export default function CartDrawer({
 
       if (flow === 'on_delivery') {
         const payload = lastPayload.current ?? buildPayload()
-        const message = buildOrderMessage(settings ?? { store_name: 'Ferreraz' }, payload, order.number)
+        const message = buildOrderMessage(settings ?? { store_name: 'Toca do Coelho' }, payload, order.number)
         openWhatsapp(settings?.whatsapp ?? '', message)
         setResult({ kind: 'delivery', orderNumber: order.number, message, phone: settings?.whatsapp ?? '' })
         setPlaced(null)
@@ -314,7 +314,7 @@ export default function CartDrawer({
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                 )}
-                <ShoppingBag className="h-4 w-4 text-brasa-500" />
+                <ShoppingBag className="h-4 w-4 text-toca-500" />
                 <h2 className="font-display text-lg font-bold text-white">
                   {result ? 'Pedido enviado' : pix ? 'Pague com Pix' : 'Seu pedido'}
                 </h2>
@@ -350,7 +350,7 @@ export default function CartDrawer({
                       <p className="text-sm text-zinc-400">
                         Seu carrinho está vazio.
                         <br />
-                        Escolha um combo da casa para começar 🔥
+                        Escolha um combo da toca para começar 🐰
                       </p>
                     </div>
                   ) : (
@@ -384,7 +384,7 @@ export default function CartDrawer({
                                 </p>
                               )}
                               {line.notes && (
-                                <p className="mt-0.5 text-[11px] italic text-brasa-500/80">“{line.notes}”</p>
+                                <p className="mt-0.5 text-[11px] italic text-toca-500/80">“{line.notes}”</p>
                               )}
                               <div className="mt-2 flex items-center justify-between">
                                 <div className="flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 p-0.5">
@@ -408,7 +408,7 @@ export default function CartDrawer({
                                     <Plus className="h-3 w-3" />
                                   </button>
                                 </div>
-                                <span className="text-sm font-bold text-brasa-400">
+                                <span className="text-sm font-bold text-toca-400">
                                   {brl(line.unitPrice * line.quantity)}
                                 </span>
                               </div>
@@ -434,7 +434,7 @@ export default function CartDrawer({
                               }}
                               className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                                 deliveryType === type
-                                  ? 'border-brasa-500/60 bg-brasa-500/10 text-brasa-300'
+                                  ? 'border-toca-500/60 bg-toca-500/10 text-toca-300'
                                   : 'border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:border-zinc-700'
                               }`}
                             >
@@ -542,7 +542,7 @@ export default function CartDrawer({
                       </div>
                       <div className="flex justify-between border-t border-zinc-800 pt-1.5 text-sm">
                         <dt className="font-semibold text-white">Total</dt>
-                        <dd className="font-display font-bold text-brasa-400">{brl(total)}</dd>
+                        <dd className="font-display font-bold text-toca-400">{brl(total)}</dd>
                       </div>
                     </dl>
 
@@ -565,7 +565,7 @@ export default function CartDrawer({
                       disabled={submitting || cardBusy || !storeOpen}
                       className={`btn-primary mt-3 w-full py-3 ${
                         flow === 'online'
-                          ? 'bg-gradient-to-r from-brasa-500 to-brasa-600 text-zinc-950 shadow-brasa-600/25'
+                          ? 'bg-gradient-to-r from-toca-500 to-toca-600 text-zinc-950 shadow-toca-600/25'
                           : 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-zinc-950 shadow-emerald-600/25'
                       }`}
                     >
@@ -626,7 +626,7 @@ function ResultView({
       </div>
       <div className="space-y-1">
         <p className="font-display text-2xl font-bold text-white">Pedido {orderCode(result.orderNumber)}</p>
-        <p className="text-xs font-semibold uppercase tracking-wider text-brasa-400">{tone.title}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-toca-400">{tone.title}</p>
         <p className="pt-1 text-sm leading-relaxed text-zinc-400">{copy}</p>
       </div>
       <div className="flex w-full flex-col gap-2">

@@ -148,7 +148,7 @@ export default function CategoriesPage() {
                           .eq('id', category.id)
                         await reload()
                       }}
-                      className="accent-brasa-500"
+                      className="accent-toca-500"
                     />
                     Ativa
                   </label>

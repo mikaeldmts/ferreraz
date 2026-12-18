@@ -15,11 +15,11 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
       type="button"
       onClick={() => !unavailable && onSelect(product)}
       disabled={unavailable}
-      className={`group relative flex w-full gap-3 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3 text-left transition duration-200 hover:border-zinc-700 active:scale-[0.985] ${
+      className={`group relative flex w-full gap-3 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/90 p-3 text-left shadow-[0_14px_30px_-24px_rgba(0,0,0,0.95)] transition duration-200 hover:-translate-y-0.5 hover:border-toca-500/50 hover:shadow-[0_18px_34px_-24px_rgba(247,152,10,0.45)] active:scale-[0.985] ${
         unavailable ? 'cursor-not-allowed opacity-70' : ''
       }`}
     >
-      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-zinc-800 sm:h-28 sm:w-28">
+      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-zinc-800 sm:h-28 sm:w-28">
         {product.image_url ? (
           <img
             src={product.image_url}
@@ -30,10 +30,10 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
             }`}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-2xl">🔥</div>
+          <div className="flex h-full w-full items-center justify-center text-2xl">🍔</div>
         )}
         {product.badge && !unavailable && (
-          <span className="absolute left-1.5 top-1.5 rounded-full bg-brasa-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-zinc-950">
+          <span className="absolute left-1.5 top-1.5 rounded-full bg-toca-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-zinc-950">
             {product.badge}
           </span>
         )}
@@ -53,12 +53,12 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
         </div>
 
         <div className="flex items-center justify-between pt-2">
-          <span className="font-display text-base font-bold text-brasa-400">{brl(product.price)}</span>
+          <span className="font-display text-base font-bold text-toca-400">{brl(product.price)}</span>
           <span
             className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
               unavailable
                 ? 'bg-zinc-800 text-zinc-600'
-                : 'bg-brasa-500 text-zinc-950 shadow-lg shadow-brasa-600/30 group-hover:brightness-110'
+                : 'bg-toca-500 text-zinc-950 shadow-lg shadow-toca-600/30 group-hover:brightness-110'
             }`}
             aria-hidden="true"
           >

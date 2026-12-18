@@ -76,7 +76,7 @@ export default function AddonsPage() {
             type="checkbox"
             checked={required}
             onChange={(event) => setRequired(event.target.checked)}
-            className="accent-brasa-500"
+            className="accent-toca-500"
           />
           Obrigatório
         </label>
@@ -120,7 +120,7 @@ export default function AddonsPage() {
                 {items.map((item) => (
                   <li key={item.id} className="flex items-center gap-2 rounded-lg bg-zinc-950/50 px-2 py-1.5">
                     <span className="min-w-0 flex-1 truncate text-xs text-zinc-300">{item.name}</span>
-                    <span className="text-xs font-semibold text-brasa-400">{item.price > 0 ? brl(item.price) : 'Grátis'}</span>
+                    <span className="text-xs font-semibold text-toca-400">{item.price > 0 ? brl(item.price) : 'Grátis'}</span>
                     <button
                       type="button"
                       onClick={async () => {
@@ -165,7 +165,7 @@ export default function AddonsPage() {
                 <button
                   type="button"
                   onClick={() => void addItem(group.id)}
-                  className="flex h-[34px] w-9 items-center justify-center rounded-lg bg-brasa-500 text-zinc-950"
+                  className="flex h-[34px] w-9 items-center justify-center rounded-lg bg-toca-500 text-zinc-950"
                   aria-label="Adicionar item"
                 >
                   <Plus className="h-4 w-4" />

@@ -141,7 +141,7 @@ export default function ProductModal({ product, groups, onClose, onAdd }: Produc
                   <span
                     className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                       group.is_required
-                        ? 'border-brasa-500/40 bg-brasa-500/10 text-brasa-300'
+                        ? 'border-toca-500/40 bg-toca-500/10 text-toca-300'
                         : 'border-zinc-700 text-zinc-400'
                     }`}
                   >
@@ -163,21 +163,21 @@ export default function ProductModal({ product, groups, onClose, onAdd }: Produc
                           onClick={() => toggle(group, item)}
                           className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition ${
                             active
-                              ? 'border-brasa-500/60 bg-brasa-500/10 text-white'
+                              ? 'border-toca-500/60 bg-toca-500/10 text-white'
                               : 'border-zinc-800 bg-zinc-950/40 text-zinc-300 hover:border-zinc-700'
                           }`}
                         >
                           <span className="flex items-center gap-2">
                             <span
                               className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                                active ? 'border-brasa-500 bg-brasa-500 text-zinc-950' : 'border-zinc-600'
+                                active ? 'border-toca-500 bg-toca-500 text-zinc-950' : 'border-zinc-600'
                               }`}
                             >
                               {active && <Check className="h-3 w-3" strokeWidth={3} />}
                             </span>
                             {item.name}
                           </span>
-                          <span className="shrink-0 text-xs font-semibold text-brasa-400">
+                          <span className="shrink-0 text-xs font-semibold text-toca-400">
                             {item.price > 0 ? `+ ${brl(item.price)}` : 'Grátis'}
                           </span>
                         </button>

@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 /**
- * Projeto Supabase da Ferreraz.
+ * Projeto Supabase da Toca do Coelho.
  *
  * A chave `anon` é pública por design: ela vai no bundle do navegador e todo o
  * acesso é limitado por RLS. Ela fica como fallback para o build não depender de

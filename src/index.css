@@ -1,19 +1,20 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Outfit', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Baloo 2', 'Nunito', ui-sans-serif, system-ui, sans-serif;
 
-  --color-brasa-50: #fff8ed;
-  --color-brasa-100: #ffefd4;
-  --color-brasa-200: #ffdba8;
-  --color-brasa-300: #ffc071;
-  --color-brasa-400: #ff9d38;
-  --color-brasa-500: #f59e0b;
-  --color-brasa-600: #ea580c;
-  --color-brasa-700: #c2410c;
-  --color-brasa-800: #9a3412;
-  --color-brasa-900: #7c2d12;
+  /* Paleta "Toca": preto quente + mel e cenoura, sem azul. */
+  --color-toca-50: #fff9ed;
+  --color-toca-100: #fff1d2;
+  --color-toca-200: #ffe0a3;
+  --color-toca-300: #ffd166;
+  --color-toca-400: #ffb224;
+  --color-toca-500: #f7980a;
+  --color-toca-600: #e06d07;
+  --color-toca-700: #b7530b;
+  --color-toca-800: #933f10;
+  --color-toca-900: #7a3512;
 
   --animate-pulse-slow: pulseSlow 3s ease-in-out infinite;
   --animate-float-in: floatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -53,6 +54,13 @@
   body {
     @apply bg-zinc-950 text-zinc-100 antialiased;
     font-family: var(--font-sans);
+    /* Brilho quente de toca + pontinhos discretos de terra, sempre atrás do conteúdo. */
+    background-image:
+      radial-gradient(60rem 32rem at 50% -8rem, rgba(247, 152, 10, 0.14), transparent 70%),
+      radial-gradient(48rem 28rem at 85% 110%, rgba(224, 109, 7, 0.08), transparent 70%),
+      radial-gradient(rgba(255, 241, 210, 0.035) 1px, transparent 1.4px);
+    background-size: auto, auto, 22px 22px;
+    background-attachment: fixed;
     overscroll-behavior-y: none;
     touch-action: pan-x pan-y;
   }
@@ -70,7 +78,7 @@
   }
 
   ::selection {
-    @apply bg-brasa-500/30 text-white;
+    @apply bg-toca-500/30 text-white;
   }
 
   input,
@@ -94,16 +102,16 @@
 }
 
 @utility card-dark {
-  @apply rounded-2xl border border-zinc-800 bg-zinc-900/90 backdrop-blur-sm;
+  @apply rounded-3xl border border-toca-900/40 bg-zinc-900/90 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)] backdrop-blur-sm;
 }
 
 @utility field {
   /* 16px no celular evita o zoom automático do iOS ao focar o campo. */
-  @apply w-full rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-2.5 text-base outline-none transition focus:border-brasa-500/70 focus:ring-2 focus:ring-brasa-500/20 sm:text-sm;
+  @apply w-full rounded-2xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-2.5 text-base outline-none transition placeholder:text-zinc-500 focus:border-toca-500/70 focus:ring-2 focus:ring-toca-500/20 sm:text-sm;
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brasa-500 to-brasa-600 px-4 py-2.5 text-sm font-semibold text-zinc-950 shadow-lg shadow-brasa-600/20 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-toca-400 to-toca-600 px-4 py-2.5 text-sm font-extrabold text-zinc-950 shadow-lg shadow-toca-700/35 ring-1 ring-toca-300/40 transition hover:brightness-110 active:translate-y-px active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-ghost {

@@ -65,13 +65,13 @@ export default function AdminLayout() {
       <header className="sticky top-0 z-30 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3">
           <img
-            src={data.settings?.logo_url ?? 'https://i.ibb.co/PsfwSyZm/IMG-1620.jpg'}
-            alt="Ferreraz"
-            className="h-9 w-9 rounded-full border border-brasa-500/60 object-cover"
+            src={data.settings?.logo_url ?? '/logo-toca.png'}
+            alt="Toca do Coelho"
+            className="h-9 w-9 rounded-full border-[2px] border-toca-400 object-cover"
           />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-sm font-bold text-white">
-              {data.settings?.store_name ?? 'Ferreraz'}
+            <p className="truncate font-display text-sm font-extrabold text-white">
+              {data.settings?.store_name ?? 'Toca do Coelho'}
             </p>
             <p className="text-[10px] text-zinc-500">{session.user.email}</p>
           </div>
@@ -130,7 +130,7 @@ export default function AdminLayout() {
                   className={({ isActive }) =>
                     `flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       isActive
-                        ? 'bg-brasa-500/15 text-brasa-300'
+                        ? 'bg-toca-500/15 text-toca-300'
                         : 'text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200'
                     }`
                   }

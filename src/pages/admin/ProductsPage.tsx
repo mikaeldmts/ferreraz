@@ -241,7 +241,7 @@ export default function ProductsPage() {
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-800 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-brasa-500/50">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-800 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-toca-500/50">
                     {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                     Enviar foto
                     <input
@@ -312,7 +312,7 @@ export default function ProductsPage() {
                     type="checkbox"
                     checked={form.is_available}
                     onChange={(event) => setForm({ ...form, is_available: event.target.checked })}
-                    className="accent-brasa-500"
+                    className="accent-toca-500"
                   />
                   Disponível
                 </label>
@@ -321,7 +321,7 @@ export default function ProductsPage() {
                     type="checkbox"
                     checked={form.is_featured}
                     onChange={(event) => setForm({ ...form, is_featured: event.target.checked })}
-                    className="accent-brasa-500"
+                    className="accent-toca-500"
                   />
                   Destaque
                 </label>
@@ -351,7 +351,7 @@ export default function ProductsPage() {
                         }
                         className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
                           active
-                            ? 'border-brasa-500/60 bg-brasa-500/10 text-brasa-300'
+                            ? 'border-toca-500/60 bg-toca-500/10 text-toca-300'
                             : 'border-zinc-800 text-zinc-400'
                         }`}
                       >

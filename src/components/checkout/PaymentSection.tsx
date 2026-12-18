@@ -19,7 +19,7 @@ interface PaymentSectionProps {
 const segment = (active: boolean) =>
   `flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[11px] font-semibold transition ${
     active
-      ? 'border-brasa-500/60 bg-brasa-500/10 text-brasa-300'
+      ? 'border-toca-500/60 bg-toca-500/10 text-toca-300'
       : 'border-transparent text-zinc-400 hover:text-zinc-200'
   }`
 
@@ -49,13 +49,13 @@ export default function PaymentSection({
           aria-pressed={flow === 'online'}
           className={`relative overflow-hidden rounded-2xl border p-3 text-left transition ${
             flow === 'online'
-              ? 'border-brasa-500/70 bg-brasa-500/10 shadow-lg shadow-brasa-900/20'
+              ? 'border-toca-500/70 bg-toca-500/10 shadow-lg shadow-toca-900/20'
               : 'border-zinc-800 bg-zinc-950/40 hover:border-zinc-700'
           } ${onlineReady ? '' : 'cursor-not-allowed opacity-60'}`}
         >
           <span
             className={`flex h-8 w-8 items-center justify-center rounded-full ${
-              flow === 'online' ? 'bg-brasa-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300'
+              flow === 'online' ? 'bg-toca-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300'
             }`}
           >
             <Zap className="h-4 w-4" strokeWidth={2.5} />
@@ -77,13 +77,13 @@ export default function PaymentSection({
           aria-pressed={flow === 'on_delivery'}
           className={`relative overflow-hidden rounded-2xl border p-3 text-left transition ${
             flow === 'on_delivery'
-              ? 'border-brasa-500/70 bg-brasa-500/10 shadow-lg shadow-brasa-900/20'
+              ? 'border-toca-500/70 bg-toca-500/10 shadow-lg shadow-toca-900/20'
               : 'border-zinc-800 bg-zinc-950/40 hover:border-zinc-700'
           }`}
         >
           <span
             className={`flex h-8 w-8 items-center justify-center rounded-full ${
-              flow === 'on_delivery' ? 'bg-brasa-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300'
+              flow === 'on_delivery' ? 'bg-toca-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300'
             }`}
           >
             <Banknote className="h-4 w-4" strokeWidth={2.5} />

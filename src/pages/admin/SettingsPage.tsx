@@ -78,15 +78,15 @@ export default function SettingsPage() {
       <div className="card-dark space-y-3 p-4">
         <div className="flex items-center gap-3">
           <img
-            src={form.logo_url ?? 'https://i.ibb.co/PsfwSyZm/IMG-1620.jpg'}
+            src={form.logo_url ?? '/logo-toca.png'}
             alt="Logo"
-            className="h-16 w-16 rounded-full border border-brasa-500/60 object-cover"
+            className="h-16 w-16 rounded-full border-[2px] border-toca-400 object-cover"
           />
           <div className="flex-1">{field('URL da logo', 'logo_url', 'https://…')}</div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          {field('Nome da loja', 'store_name', 'Ferreraz')}
+          {field('Nome da loja', 'store_name', 'Toca do Coelho')}
           {field('WhatsApp (com DDI/DDD)', 'whatsapp', '5511999998888')}
           {field('Chave Pix', 'pix_key', 'CNPJ, e-mail ou chave aleatória')}
           {field('Endereço', 'address', 'Rua, número - bairro')}
@@ -112,10 +112,10 @@ export default function SettingsPage() {
       <div className="card-dark p-4 text-[11px] leading-relaxed text-zinc-500">
         <p className="font-semibold text-zinc-300">Integrações futuras</p>
         <p className="mt-1">
-          As colunas <code className="text-brasa-400">source</code>,{' '}
-          <code className="text-brasa-400">external_order_id</code>,{' '}
-          <code className="text-brasa-400">external_display_id</code> e{' '}
-          <code className="text-brasa-400">raw_payload</code> em <code>orders</code> já estão prontas, com
+          As colunas <code className="text-toca-400">source</code>,{' '}
+          <code className="text-toca-400">external_order_id</code>,{' '}
+          <code className="text-toca-400">external_display_id</code> e{' '}
+          <code className="text-toca-400">raw_payload</code> em <code>orders</code> já estão prontas, com
           adaptadores em <code>src/services/integrations/</code>. Para ativar iFood ou 99Food basta implementar o
           webhook em uma Supabase Edge Function.
         </p>

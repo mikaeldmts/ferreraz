@@ -36,7 +36,7 @@ export function buildOrderMessage(
     line('Pagamento', payment) +
     line('Observações', payload.notes)
 
-  return `${header}${body}\nPedido registrado no painel Ferreraz.`
+  return `${header}${body}\nPedido registrado no painel Toca do Coelho.`
 }
 
 export function buildStatusMessage(order: Order, status: OrderStatus, storeName: string): string {

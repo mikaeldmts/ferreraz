@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Loader2, Lock } from 'lucide-react'
-import EmberParticles from '../components/EmberParticles'
+import Fireflies from '../components/Fireflies'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 
@@ -39,8 +39,8 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-zinc-950 px-4">
-      <EmberParticles count={20} />
-      <div className="pointer-events-none absolute -top-32 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brasa-600/20 blur-3xl" />
+      <Fireflies count={20} />
+      <div className="pointer-events-none absolute -top-32 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-toca-600/20 blur-3xl" />
 
       <div className="relative z-10 w-full max-w-sm">
         <button
@@ -54,12 +54,12 @@ export default function LoginPage() {
 
         <div className="flex flex-col items-center gap-3 text-center">
           <img
-            src="https://i.ibb.co/PsfwSyZm/IMG-1620.jpg"
-            alt="Logo Ferreraz"
-            className="h-20 w-20 rounded-full border-2 border-brasa-500/70 object-cover shadow-xl shadow-brasa-900/60"
+            src="/logo-toca.png"
+            alt="Logo Toca do Coelho"
+            className="h-20 w-20 rounded-full border-[3px] border-toca-400 object-cover shadow-xl shadow-toca-900/60"
           />
           <div>
-            <h1 className="font-display text-2xl font-bold text-white">Painel Ferreraz</h1>
+            <h1 className="font-display text-2xl font-extrabold text-white">Painel Toca do Coelho</h1>
             <p className="mt-1 text-xs text-zinc-500">Acesso restrito à equipe da loja</p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export default function LoginPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="field"
-              placeholder="voce@ferreraz.com"
+              placeholder="voce@tocadocoelho.com"
             />
           </div>
 
