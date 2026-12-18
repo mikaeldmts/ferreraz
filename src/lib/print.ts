@@ -22,7 +22,7 @@ export function printOrder(order: Order, settings: Pick<StoreSettings, 'store_na
   const payment = paymentLabel(order.payment_method, readOrderPayment(order)?.flow, order.change_for)
 
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8" />
-  <title>Comanda ${orderCode(order.order_number)}</title>
+  <title>Comanda ${orderCode(order.order_code, order.order_number)}</title>
   <style>
     @page { margin: 4mm; }
     * { box-sizing: border-box; }
@@ -40,7 +40,7 @@ export function printOrder(order: Order, settings: Pick<StoreSettings, 'store_na
     <h1>${settings.store_name.toUpperCase()}</h1>
     <div class="muted">${settings.address ?? ''}</div>
     <div class="sep"></div>
-    <div class="code">${orderCode(order.order_number)}</div>
+    <div class="code">${orderCode(order.order_code, order.order_number)}</div>
     <div class="muted">${formatDateTime(order.created_at)} · ${SOURCE_LABEL[order.source]}</div>
     <div class="sep"></div>
     ${items}

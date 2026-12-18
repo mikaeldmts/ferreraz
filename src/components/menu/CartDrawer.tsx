@@ -45,7 +45,7 @@ const PICKUP_LABEL = 'Retirada no balcão'
 
 type Result = {
   kind: 'paid' | 'pending' | 'delivery'
-  orderNumber: number
+  code: string
   message: string
   phone: string
 }
@@ -66,7 +66,9 @@ export default function CartDrawer({
   const [address, setAddress] = useState('')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [flow, setFlow] = useState<PaymentFlow>('on_delivery')
+  // Pagamento online é a opção padrão; "na entrega" é o fallback quando o
+  // Mercado Pago não está configurado (o efeito abaixo ajusta ao carregar).
+  const [flow, setFlow] = useState<PaymentFlow>('online')
   const [onlineMethod, setOnlineMethod] = useState<OnlinePaymentMethod>('pix')
   const [deliveryMethod, setDeliveryMethod] = useState<OnDeliveryPaymentMethod>('cash')
   const [changeFor, setChangeFor] = useState('')
@@ -76,7 +78,7 @@ export default function CartDrawer({
   const [error, setError] = useState<string | null>(null)
   const [paymentConfig, setPaymentConfig] = useState<PaymentConfig | null>(null)
   const [pix, setPix] = useState<PixCharge | null>(null)
-  const [placed, setPlaced] = useState<{ id: string; number: number } | null>(null)
+  const [placed, setPlaced] = useState<{ id: string; code: string } | null>(null)
   const [result, setResult] = useState<Result | null>(null)
 
   const cardFormRef = useRef<CardFormHandle>(null)
@@ -175,6 +177,9 @@ export default function CartDrawer({
     if (settings.min_order > 0 && total < settings.min_order) {
       return `Pedido mínimo de ${brl(settings.min_order)}.`
     }
+    if (flow === 'online' && !paymentConfig?.enabled) {
+      return 'Pagamento online indisponível no momento — escolha pagar na entrega.'
+    }
     return null
   }
 
@@ -186,18 +191,18 @@ export default function CartDrawer({
     if (rpcError) throw new Error(rpcError.message)
 
     const created = data as CreatedOrder
-    const next = { id: created.id, number: created.order_number }
+    const next = { id: created.id, code: created.order_code }
     lastPayload.current = payload
     setPlaced(next)
     return next
   }
 
-  const finish = (kind: Result['kind'], orderNumber: number) => {
+  const finish = (kind: Result['kind'], orderCodeValue: string) => {
     const payload = lastPayload.current ?? buildPayload()
     setResult({
       kind,
-      orderNumber,
-      message: buildOrderMessage(settings ?? { store_name: 'Toca do Coelho' }, payload, orderNumber),
+      code: orderCodeValue,
+      message: buildOrderMessage(settings ?? { store_name: 'Toca do Coelho' }, payload, orderCodeValue),
       phone: settings?.whatsapp ?? '',
     })
     setPix(null)
@@ -205,10 +210,10 @@ export default function CartDrawer({
     clear()
   }
 
-  const payWithPix = async (orderId: string, orderNumber: number) => {
+  const payWithPix = async (orderId: string, orderCodeValue: string) => {
     const charge = await createPixCharge(orderId)
     setPix(charge)
-    if (charge.status === 'approved') finish('paid', orderNumber)
+    if (charge.status === 'approved') finish('paid', orderCodeValue)
   }
 
   const handleCardCharge = async (card: CardChargeInput) => {
@@ -218,11 +223,11 @@ export default function CartDrawer({
       const order = await ensureOrder()
       const charge = await createCardCharge(order.id, card)
 
-      if (charge.status === 'approved') finish('paid', order.number)
+      if (charge.status === 'approved') finish('paid', order.code)
       else if (charge.status === 'rejected' || charge.status === 'canceled') {
         setError(cardErrorMessage(charge.statusDetail))
       } else {
-        finish('pending', order.number)
+        finish('pending', order.code)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não conseguimos cobrar o cartão. Tente novamente.')
@@ -247,16 +252,16 @@ export default function CartDrawer({
 
       if (flow === 'on_delivery') {
         const payload = lastPayload.current ?? buildPayload()
-        const message = buildOrderMessage(settings ?? { store_name: 'Toca do Coelho' }, payload, order.number)
+        const message = buildOrderMessage(settings ?? { store_name: 'Toca do Coelho' }, payload, order.code)
         openWhatsapp(settings?.whatsapp ?? '', message)
-        setResult({ kind: 'delivery', orderNumber: order.number, message, phone: settings?.whatsapp ?? '' })
+        setResult({ kind: 'delivery', code: order.code, message, phone: settings?.whatsapp ?? '' })
         setPlaced(null)
         clear()
         return
       }
 
       if (onlineMethod === 'pix') {
-        await payWithPix(order.id, order.number)
+        await payWithPix(order.id, order.code)
         return
       }
 
@@ -336,10 +341,10 @@ export default function CartDrawer({
                 <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/50 px-3 py-2">
                   <span className="text-xs text-zinc-400">Pedido</span>
                   <span className="font-display text-sm font-bold text-white">
-                    {orderCode(placed?.number ?? 0)}
+                    {orderCode(placed?.code)}
                   </span>
                 </div>
-                <PixPanel charge={pix} amount={total} onApproved={() => finish('paid', placed?.number ?? 0)} />
+                <PixPanel charge={pix} amount={total} onApproved={() => finish('paid', placed?.code ?? '')} />
               </div>
             ) : (
               <>
@@ -625,7 +630,7 @@ function ResultView({
         )}
       </div>
       <div className="space-y-1">
-        <p className="font-display text-2xl font-bold text-white">Pedido {orderCode(result.orderNumber)}</p>
+        <p className="font-display text-2xl font-extrabold text-white">Pedido {orderCode(result.code)}</p>
         <p className="text-xs font-semibold uppercase tracking-wider text-toca-400">{tone.title}</p>
         <p className="pt-1 text-sm leading-relaxed text-zinc-400">{copy}</p>
       </div>

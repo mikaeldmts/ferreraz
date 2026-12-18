@@ -16,7 +16,8 @@ interface RequestBody {
   }
 }
 
-const orderCode = (orderNumber: number) => `#${String(orderNumber).padStart(4, '0')}`
+const orderCode = (code: string | null, orderNumber: number) =>
+  code ? `#${code}` : `#${String(orderNumber).padStart(4, '0')}`
 
 /** E-mail do pagador: o pedido não coleta e-mail, então derivamos do WhatsApp. */
 function payerEmail(provided: string | undefined, order: OrderRow) {
@@ -47,7 +48,7 @@ function alreadyApproved(order: OrderRow) {
  * Cobrança transparente: o valor é sempre lido do pedido no banco (nunca do
  * browser) e o pagamento nasce vinculado por `external_reference`.
  */
-export default async function handler(request: Request) {
+async function handler(request: Request) {
   if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   try {
@@ -70,7 +71,7 @@ export default async function handler(request: Request) {
     const { firstName, lastName } = splitName(order.customer_name)
     const base = {
       amount,
-      description: `Pedido ${orderCode(order.order_number)} · Toca do Coelho`,
+      description: `Pedido ${orderCode(order.order_code, order.order_number)} · Toca do Coelho`,
       orderId: order.id,
       notificationUrl: `${origin}/api/mercadopago/webhook`,
       payer: { firstName, lastName, email: payerEmail(body?.card?.payerEmail, order) },
@@ -146,3 +147,5 @@ export default async function handler(request: Request) {
     return fail(error)
   }
 }
+
+export default { fetch: handler }

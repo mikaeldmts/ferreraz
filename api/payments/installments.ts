@@ -6,7 +6,7 @@ import { getInstallments } from '../../server/mercadopago.ts'
  *
  * Parcelas reais do Mercado Pago para o valor do pedido e a bandeira do cartão.
  */
-export default async function handler(request: Request) {
+async function handler(request: Request) {
   if (request.method !== 'GET') return json({ error: 'Método não permitido.' }, 405)
 
   try {
@@ -23,3 +23,5 @@ export default async function handler(request: Request) {
     return fail(error)
   }
 }
+
+export default { fetch: handler }

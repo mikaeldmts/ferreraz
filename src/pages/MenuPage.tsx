@@ -5,6 +5,7 @@ import StoreHeader from '../components/menu/StoreHeader'
 import CategoryBar from '../components/menu/CategoryBar'
 import ProductCard from '../components/menu/ProductCard'
 import Fireflies from '../components/Fireflies'
+import SupportChat from '../components/support/SupportChat'
 import { useCart } from '../context/CartContext'
 import { useAddonGroupsFor, useMenu } from '../hooks/useMenu'
 import { brl } from '../lib/format'
@@ -158,20 +159,22 @@ export default function MenuPage() {
         <button
           type="button"
           onClick={cart.openCart}
-          className="animate-float-in fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-3xl bg-gradient-to-b from-toca-400 to-toca-600 px-4 py-3.5 text-zinc-950 shadow-2xl shadow-toca-900/50 ring-1 ring-toca-300/40"
+          className="animate-float-in fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-1/2 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-3xl bg-gradient-to-b from-toca-400 to-toca-600 px-4 py-2 text-zinc-950 shadow-2xl shadow-toca-900/50 ring-1 ring-toca-300/40"
         >
-          <span className="flex items-center gap-2 text-sm font-bold">
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950/15">
-              <ShoppingBag className="h-4 w-4" />
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-950 px-1 text-[10px] font-bold text-toca-400">
+          <span className="flex items-center gap-2 text-xs font-bold">
+            <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-zinc-950/15">
+              <ShoppingBag className="h-3.5 w-3.5" />
+              <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-zinc-950 px-1 text-[9px] font-bold text-toca-400">
                 {cart.count}
               </span>
             </span>
             Ver carrinho
           </span>
-          <span className="font-display text-base font-extrabold">{brl(cart.subtotal)}</span>
+          <span className="font-display text-sm font-extrabold">{brl(cart.subtotal)}</span>
         </button>
       )}
+
+      <SupportChat />
 
       {uiLoaded && (
         <Suspense fallback={null}>

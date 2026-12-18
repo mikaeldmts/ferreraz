@@ -31,7 +31,16 @@ export const formatDateTime = (iso: string) =>
     minute: '2-digit',
   })
 
-export const orderCode = (orderNumber: number) => `#${String(orderNumber).padStart(4, '0')}`
+/**
+ * Código público do pedido. O número sequencial NUNCA é usado para consulta:
+ * todo pedido nasce com um código aleatório de 7 caracteres (ex.: #0E01928).
+ * O fallback numérico só existe para pedidos antigos, anteriores à migração.
+ */
+export const orderCode = (code?: string | null, orderNumber?: number | null) => {
+  if (code && code.trim()) return `#${code.trim().toUpperCase()}`
+  if (orderNumber !== undefined && orderNumber !== null) return `#${String(orderNumber).padStart(4, '0')}`
+  return '#—'
+}
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   received: 'Recebido',
